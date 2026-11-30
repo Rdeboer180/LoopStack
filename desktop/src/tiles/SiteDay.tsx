@@ -15,6 +15,7 @@ import type { SiteDayBucket, SiteDayCell } from '@/lib/metrics/siteDay';
 import { MIN_SITE_DAYS, MIN_SITES } from '@/lib/metrics/siteDay';
 import type { FaceProps } from './faces';
 import './siteday.css';
+import { glucose as gv, glucoseU as gvu, unitLabel as gunit } from '@/lib/glucoseUnits';
 
 const when = (ms: number) => new Date(ms).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric' });
 const worn = (hours: number) => `${Math.floor(hours / 24)}d ${hours % 24}h`;
@@ -66,7 +67,7 @@ function Bars({ large = false }: { large?: boolean }) {
 
 function Sample() {
   const s = SITE_DAY;
-  return <span className="caption">{s.sites} {s.sites === 1 ? 'site' : 'sites'} · {s.siteDays} site-days counted · last {s.windowDays} days · in range {rangeText()} mg/dL</span>;
+  return <span className="caption">{s.sites} {s.sites === 1 ? 'site' : 'sites'} · {s.siteDays} site-days counted · last {s.windowDays} days · in range {rangeText()} {gunit()}</span>;
 }
 
 export function SiteDayGlance({ h }: FaceProps) {
@@ -118,8 +119,8 @@ export function SiteDayDetail() {
   const s = SITE_DAY;
   const [view, setView] = useState<FocusView>('chart');
   const pct = (v: number | null) => (v == null ? '—' : `${Math.round(v)}%`);
-  const csv = () => downloadCsv(`loopstack-site-day-${s.windowDays}d.csv`, ['Site went in', 'Site day', 'Counted', 'Reason not counted', `In range ${rangeText()} (%)`, 'Average (mg/dL)', 'Readings'],
-    s.rows.flatMap((r) => r.days.flatMap((c, i) => (c ? [[new Date(r.start).toISOString(), i === 3 ? '4+' : String(i + 1), c.usable ? 'yes' : 'no', c.cause ? CAUSE[c.cause] : '', c.inRangePct, c.meanMgdl, c.readings]] : []))));
+  const csv = () => downloadCsv(`loopstack-site-day-${s.windowDays}d.csv`, ['Site went in', 'Site day', 'Counted', 'Reason not counted', `In range ${rangeText()} (%)`, `Average (${gunit()})`, 'Readings'],
+    s.rows.flatMap((r) => r.days.flatMap((c, i) => (c ? [[new Date(r.start).toISOString(), i === 3 ? '4+' : String(i + 1), c.usable ? 'yes' : 'no', c.cause ? CAUSE[c.cause] : '', c.inRangePct, c.meanMgdl == null ? null : Number(gv(c.meanMgdl)), c.readings]] : []))));
   return (
     <div className="detail-grid">
       <section className="panel stack-12" aria-label="Site day">
@@ -134,7 +135,7 @@ export function SiteDayDetail() {
               <tr key={b.day} className={b.readable ? undefined : 'muted'}>
                 <th scope="row">{b.label}{isNow(b) ? ' · now' : ''}</th>
                 <td className="num strong">{b.readable ? pct(b.inRangePct) : 'Not enough yet'}</td>
-                <td className="num">{b.readable && b.meanMgdl != null ? `${b.meanMgdl} mg/dL` : '—'}</td>
+                <td className="num">{b.readable && b.meanMgdl != null ? gvu(b.meanMgdl) : '—'}</td>
                 <td className="num">{b.siteDays}</td>
                 <td className="num">{b.readings}</td>
               </tr>
@@ -143,7 +144,7 @@ export function SiteDayDetail() {
         ) : (
           <>
             <Bars large />
-            <p className="caption">In range is {rangeText()} mg/dL, your band. Dashed line: the common 70% goal. Each bar is the average of its site-days.</p>
+            <p className="caption">In range is {rangeText()} {gunit()}, your band. Dashed line: the common 70% goal. Each bar is the average of its site-days.</p>
             <h3 className="h3">Each site</h3>
             <SiteGrid />
           </>

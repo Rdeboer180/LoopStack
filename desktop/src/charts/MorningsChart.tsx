@@ -5,6 +5,7 @@ import { useId } from 'react';
 import { morningValue, rangeLabel } from '../data/derive';
 import { DAYS, G6, NOT_COUNTED, SCHED, STATE } from '../data/current';
 import { Hatch } from '../ui/kit';
+import { glucose as gv, unitLabel as gunit } from '@/lib/glucoseUnits';
 
 const LW = 46;
 const RH = 22;
@@ -40,7 +41,7 @@ export function MorningsChart({ from, to, label, W = 350 }: { from: number; to: 
       {withGlucose && (
         <>
           <text x={W - GW} y="11" fontSize="11" fontWeight="500" style={muted}>Glucose</text>
-          <text x={W - GW} y="24" fontSize="10" style={muted}>6am, mg/dL</text>
+          <text x={W - GW} y="24" fontSize="10" style={muted}>6am, {gunit()}</text>
         </>
       )}
       {DAYS.map((d, i) => {
@@ -73,7 +74,7 @@ export function MorningsChart({ from, to, label, W = 350 }: { from: number; to: 
             })}
             {withGlucose && (g ? (
               <>
-                <text x={W - GW} y={y + 14} fontSize="12" fontWeight="600" style={ink}>{g.mgdl}</text>
+                <text x={W - GW} y={y + 14} fontSize="12" fontWeight="600" style={ink}>{gv(g.mgdl)}</text>
                 <text x={W - GW + 26} y={y + 14} fontSize="12" style={muted}>{g.trend}</text>
               </>
             ) : (

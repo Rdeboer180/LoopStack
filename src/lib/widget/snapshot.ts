@@ -31,6 +31,8 @@ export interface WidgetSnapshot {
 export interface WidgetInput {
   now: number;
   sample: boolean;
+  /** The app's glucose unit; the widget follows it unless its own setting says otherwise. */
+  units?: 'mgdl' | 'mmol';
   band: WidgetSnapshot['band'];
   glucose: WidgetSnapshot['glucose'];
   points: readonly (readonly [number, number])[];
@@ -67,7 +69,7 @@ export function buildWidgetSnapshot(i: WidgetInput): WidgetSnapshot {
     v: 1,
     writtenAt: i.now,
     sample: i.sample,
-    units: 'mgdl',
+    units: i.units ?? 'mgdl',
     band: i.band,
     glucose: i.glucose && finite(i.glucose.mgdl) && finite(i.glucose.at) ? i.glucose : null,
     points,

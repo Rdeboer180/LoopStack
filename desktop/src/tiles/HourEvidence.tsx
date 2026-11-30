@@ -10,6 +10,7 @@ import { CopyButton } from '../ui/kit';
 import { hourSummary } from '../data/hourSummary';
 import type { HourSelection } from '../nav';
 import { leaveTile } from '../ui/expand';
+import { glucose as gv, glucoseU as gvu, unitLabel as gunit } from '@/lib/glucoseUnits';
 
 /** Ask about this hour in the assistant you connect (Settings → AI connection): copies the question with the hour's summary, no dates or individual readings. */
 function CopyHourPrompt({ selection }: { selection: HourSelection }) {
@@ -37,7 +38,7 @@ function WeekStrip({ grid, weekday, hour, onPick }: { grid: Grid; weekday: numbe
             const on = wd === weekday && c.hour === hour;
             return (
               <button key={c.hour} type="button" role="gridcell" className={`ws-cell ${kind}${on ? ' on' : ''}`} aria-pressed={on}
-                aria-label={`${grid.days[wd].label} ${rangeLabel(c.hour, c.hour + 1)}: ${c.medianMgdl == null ? 'not enough readings' : `median ${c.medianMgdl}, below ${grid.targetLowMgdl} ${c.lowPct ?? 0}%, above ${grid.targetHighMgdl} ${c.highPct ?? 0}%`}`}
+                aria-label={`${grid.days[wd].label} ${rangeLabel(c.hour, c.hour + 1)}: ${c.medianMgdl == null ? 'not enough readings' : `median ${gv(c.medianMgdl)}, below ${gv(grid.targetLowMgdl)} ${c.lowPct ?? 0}%, above ${gv(grid.targetHighMgdl)} ${c.highPct ?? 0}%`}`}
                 onClick={() => onPick(wd, c.hour)}>
                 <span aria-hidden="true">{kind === 'low' ? '↓' : kind === 'high' ? '↑' : ''}</span>
               </button>
@@ -67,9 +68,9 @@ export function HourEvidence({ route, go }: FaceProps) {
     <section className={detail ? 'panel hour-evidence' : 'hour-evidence'} aria-label="Weekday glucose evidence">
       {detail ? (
         <>
-          <p className="takeaway">{selected.medianMgdl == null ? `${day.label} ${rangeLabel(hour, hour + 1)}: not enough readings yet.` : `${day.label} ${rangeLabel(hour, hour + 1)}: median ${selected.medianMgdl} mg/dL, below ${grid.targetLowMgdl} in ${selected.lowPct ?? 0}% and above ${grid.targetHighMgdl} in ${selected.highPct ?? 0}% of readings, over ${weekCount(selected.weeksVoted)}.`}</p>
+          <p className="takeaway">{selected.medianMgdl == null ? `${day.label} ${rangeLabel(hour, hour + 1)}: not enough readings yet.` : `${day.label} ${rangeLabel(hour, hour + 1)}: median ${gvu(selected.medianMgdl)}, below ${gv(grid.targetLowMgdl)} in ${selected.lowPct ?? 0}% and above ${gv(grid.targetHighMgdl)} in ${selected.highPct ?? 0}% of readings, over ${weekCount(selected.weeksVoted)}.`}</p>
           <WeekStrip grid={grid} weekday={weekday} hour={hour} onPick={select} />
-          <p className="caption">{source} · up to 12 weeks · ↓ ran below {grid.targetLowMgdl} in 10% or more of readings, ↑ above {grid.targetHighMgdl} in 25% or more · pick any hour</p>
+          <p className="caption">{source} · up to 12 weeks · ↓ ran below {gv(grid.targetLowMgdl)} in 10% or more of readings, ↑ above {gv(grid.targetHighMgdl)} in 25% or more · pick any hour</p>
         </>
       ) : (
         <>
@@ -82,11 +83,11 @@ export function HourEvidence({ route, go }: FaceProps) {
           </div>
         </>
       )}
-      <table className="hour-table"><caption>{day.label} · glucose in mg/dL</caption>
-        <thead><tr><th scope="col">Hour</th><th scope="col">Median</th><th scope="col">Below {grid.targetLowMgdl}</th><th scope="col">Above {grid.targetHighMgdl}</th><th scope="col">Weeks</th></tr></thead>
+      <table className="hour-table"><caption>{day.label} · glucose in {gunit()}</caption>
+        <thead><tr><th scope="col">Hour</th><th scope="col">Median</th><th scope="col">Below {gv(grid.targetLowMgdl)}</th><th scope="col">Above {gv(grid.targetHighMgdl)}</th><th scope="col">Weeks</th></tr></thead>
         <tbody>{day.hours.slice(start, start + 4).map(cell => <tr key={cell.hour} className={cell.hour === hour ? 'selected-hour' : ''}>
           <th scope="row"><button type="button" aria-pressed={cell.hour === hour} onClick={() => select(weekday, cell.hour)}>{rangeLabel(cell.hour, cell.hour + 1)}</button></th>
-          <td>{cell.medianMgdl ?? '—'}</td><td>{cell.lowPct == null ? '—' : cell.lowPct + '%'}</td><td>{cell.highPct == null ? '—' : cell.highPct + '%'}</td><td>{cell.weeksVoted}</td>
+          <td>{gv(cell.medianMgdl)}</td><td>{cell.lowPct == null ? '—' : cell.lowPct + '%'}</td><td>{cell.highPct == null ? '—' : cell.highPct + '%'}</td><td>{cell.weeksVoted}</td>
         </tr>)}</tbody>
       </table>
       <div className="hour-selection" aria-live="polite">
@@ -99,7 +100,7 @@ export function HourEvidence({ route, go }: FaceProps) {
       </div>
       {detail && <div className="stack-8 hour-samples"><h3 className="h3">Dates behind this hour</h3>
         <p className="small">Each date needs {MIN_READINGS_PER_CELL_WEEK} readings to count. Percentages pool readings from counted dates. The median uses each date once. Totals appear after {MIN_WEEKS_PER_CELL} counted weeks.</p>
-        {dates.length > 0 && <table className="hour-table"><caption>{day.label} · {rangeLabel(hour, hour + 1)} · {source}</caption><thead><tr><th scope="col">Date</th><th scope="col">Readings</th><th scope="col">Below {grid.targetLowMgdl}</th><th scope="col">Above {grid.targetHighMgdl}</th><th scope="col">Coverage</th></tr></thead>
+        {dates.length > 0 && <table className="hour-table"><caption>{day.label} · {rangeLabel(hour, hour + 1)} · {source}</caption><thead><tr><th scope="col">Date</th><th scope="col">Readings</th><th scope="col">Below {gv(grid.targetLowMgdl)}</th><th scope="col">Above {gv(grid.targetHighMgdl)}</th><th scope="col">Coverage</th></tr></thead>
           <tbody>{dates.map(row => <tr key={row.firstIso}><th scope="row">{new Date(row.firstIso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</th><td>{row.count}</td><td>{row.below}</td><td>{row.above}</td><td>{row.count >= MIN_READINGS_PER_CELL_WEEK ? 'Counted' : 'Partial'}</td></tr>)}</tbody></table>}
       </div>}
     </section>

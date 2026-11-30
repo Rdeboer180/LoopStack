@@ -25,6 +25,7 @@
 // Observations only (SAFE-1). Data on solid ground (GLASS-1). No basal/bolus ratio (DATA-1/2).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import '@/styles/glance.css';
+import { glucose, glucoseU, inUnit, unitDigits, unitLabel } from '@/lib/glucoseUnits';
 
 export type GlanceKey = 'g' | 't' | 'a' | 'i' | 'w' | 'l' | 'd';
 export type GlanceState = 'loading' | 'refreshing' | 'ready';
@@ -173,7 +174,7 @@ function Spark({ m, band }: { m: GlanceViewModel['now']; band: GlanceViewModel['
   const path = (ps: Pts) => `M${ps.map(([h, g]) => `${X(h).toFixed(1)} ${Y(g).toFixed(1)}`).join(' L')}`;
   const last = m.points[m.points.length - 1];
   return (
-    <svg className="gl-spark" viewBox="0 0 340 100" preserveAspectRatio="none" role="img" aria-label={`Glucose over the last few hours, ${m.mgdl ?? 'no reading'} mg/dL now; ${band.low} to ${band.high} shaded${m.prediction.length ? ', Loop’s prediction dashed' : ''}.`}>
+    <svg className="gl-spark" viewBox="0 0 340 100" preserveAspectRatio="none" role="img" aria-label={`Glucose over the last few hours, ${m.mgdl == null ? 'no reading' : glucoseU(m.mgdl)} now; ${glucose(band.low)} to ${glucose(band.high)} shaded${m.prediction.length ? ', Loop’s prediction dashed' : ''}.`}>
       <rect x="0" y={Y(band.high)} width="340" height={Y(band.low) - Y(band.high)} className="gl-band" />
       <path d={path(m.points)} className={`gl-line${m.stale ? ' stale' : ''}`} vectorEffect="non-scaling-stroke" />
       {m.prediction.length > 0 && <path d={path([last, ...m.prediction])} className="gl-pred" vectorEffect="non-scaling-stroke" />}
@@ -277,11 +278,11 @@ export function GlanceView({ model: m, state, loadingText, sourceLine, error, er
         </div>
       ) : (
         <div className="gl-grid">
-          <Tile k="g" title={m.now.mgdl == null ? 'Now' : `Now · ${m.now.ageText}`} named={m.now.mgdl == null ? 'Glucose now: no reading' : `Glucose now ${m.now.mgdl} mg/dL, ${m.now.status}`} opens={opens.g} onOpen={onOpen} chip={ICONS.g}>
+          <Tile k="g" title={m.now.mgdl == null ? 'Now' : `Now · ${m.now.ageText}`} named={m.now.mgdl == null ? 'Glucose now: no reading' : `Glucose now ${glucoseU(m.now.mgdl)}, ${m.now.status}`} opens={opens.g} onOpen={onOpen} chip={ICONS.g}>
             <span className={`gl-now tone-${m.now.tone}`}>
-              <span className="gl-now-num"><Count value={m.now.mgdl} flash={landed} /></span>
+              <span className="gl-now-num"><Count value={m.now.mgdl == null ? null : inUnit(m.now.mgdl)} digits={unitDigits()} flash={landed} /></span>
               {m.now.arrow && <span className="gl-arrow">{m.now.arrow}</span>}
-              <span className="caption">mg/dL</span>
+              <span className="caption">{unitLabel()}</span>
               {m.now.stale && <span className="gl-age">{m.now.ageMin} min old</span>}
             </span>
             <span className="gl-status"><span className={`gl-dot tone-${m.now.tone}`} />{m.now.status}</span>
@@ -305,8 +306,8 @@ export function GlanceView({ model: m, state, loadingText, sourceLine, error, er
             )}
           </Tile>
 
-          <Tile k="a" title="Average" period={m.periodLabel} named={m.avg.mgdl == null ? 'Average: not enough readings' : `Average ${m.avg.mgdl} mg/dL, estimated A1C ${m.avg.gmi ?? 'unknown'}%`} opens={opens.a} onOpen={onOpen} chip={ICONS.a}>
-            <span className="gl-big">{m.avg.mgdl == null ? '—' : <Count value={m.avg.mgdl} flash={landed} />} <span className="caption">mg/dL</span></span>
+          <Tile k="a" title="Average" period={m.periodLabel} named={m.avg.mgdl == null ? 'Average: not enough readings' : `Average ${glucoseU(m.avg.mgdl)}, estimated A1C ${m.avg.gmi ?? 'unknown'}%`} opens={opens.a} onOpen={onOpen} chip={ICONS.a}>
+            <span className="gl-big">{m.avg.mgdl == null ? '—' : <Count value={inUnit(m.avg.mgdl)} digits={unitDigits()} flash={landed} />} <span className="caption">{unitLabel()}</span></span>
             <span className="caption">{m.avg.mgdl == null ? 'Not enough readings' : <>Est. A1C <b className="strong">{m.avg.gmi == null ? '—' : <><Count value={m.avg.gmi} digits={1} />%</>}</b> · CV <b className="strong">{m.avg.cv == null ? '—' : <><Count value={m.avg.cv} />%</>}</b></>}</span>
           </Tile>
 

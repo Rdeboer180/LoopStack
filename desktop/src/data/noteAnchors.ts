@@ -5,8 +5,9 @@ import { DATA, PERIOD } from './current';
 import { dur, type MealResponse } from './meals';
 import { BANDS } from './ranges';
 import type { NoteAnchor, NoteSnapshot } from './notes';
+import { glucose as gv } from '@/lib/glucoseUnits';
 
-const OUTCOME: Record<MealResponse['outcome'], string> = { in: `stayed ${BANDS.low}–${BANDS.high}`, high: `went above ${BANDS.high}`, low: `went below ${BANDS.low}` };
+const OUTCOME: Record<MealResponse['outcome'], string> = { in: `stayed ${gv(BANDS.low)}–${gv(BANDS.high)}`, high: `went above ${gv(BANDS.high)}`, low: `went below ${gv(BANDS.low)}` };
 
 export function mealAnchor(food: string, m: MealResponse): NoteAnchor {
   return { kind: 'meal', food, at: m.at, mealId: m.id };
@@ -16,7 +17,7 @@ export function mealAnchor(food: string, m: MealResponse): NoteAnchor {
 export function mealLines(m: MealResponse): string[] {
   return [
     `${m.when}: ${m.carbsG} g with ${m.bolusU} U`,
-    `Glucose ${m.startMgdl}, peaked at ${m.peakMgdl} after ${dur(m.peakAfterMin)}, then ${OUTCOME[m.outcome]}`,
+    `Glucose ${gv(m.startMgdl)}, peaked at ${gv(m.peakMgdl)} after ${dur(m.peakAfterMin)}, then ${OUTCOME[m.outcome]}`,
     m.observedMin == null ? `Absorption not read yet (${dur(m.enteredMin)} entered)` : `Absorbed in ${dur(m.observedMin)} (${dur(m.enteredMin)} entered)`,
   ];
 }

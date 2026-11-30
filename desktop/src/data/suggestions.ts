@@ -4,6 +4,7 @@
 // language model. A suggestion can go into the next build only when
 // eligibleForBuild says so; the main process checks the same rule again.
 import type { AutotuneResult, Confidence } from '@/lib/metabolism/autotune';
+import { sensitivity } from '@/lib/glucoseUnits';
 
 export type SuggestionKind = 'setting' | 'food';
 /** Settings LoopStack never suggests a build value for (SAFE-5a). */
@@ -114,12 +115,13 @@ export function settingSuggestions(t: AutotuneResult): Suggestion[] {
   return out;
 }
 
-/** "1:9", "0.85 U/h", "45 mg/dL per U", "3 h". */
+/** "1:9", "0.85 U/h", "45 mg/dL per U" (or "2.5 mmol/L per U"), "3 h". */
 export function fmtValue(s: Pick<Suggestion, 'target' | 'unit'>, v: number | null): string {
   if (v == null) return '—';
   if (s.target === 'carbRatio') return `1:${v}`;
   if (s.target === 'basal') return `${v.toFixed(2)} U/h`;
   if (s.target === 'absorption') return v >= 60 ? `${+(v / 60).toFixed(1)} h` : `${v} min`;
+  if (s.target === 'isf') return sensitivity(v);
   return `${v} ${s.unit}`;
 }
 

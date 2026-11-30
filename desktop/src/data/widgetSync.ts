@@ -6,6 +6,7 @@ import { CGM_NOW, DAILY, DATA, SITE_DAY, onDatasetChange } from './current';
 import { BANDS } from './ranges';
 import { rangeAt, minutesOfDay, isfAt, carbRatioAt, basalRateAt } from '@/data/loopTherapy';
 import { buildWidgetSnapshot, type WidgetSnapshot } from '@/lib/widget/snapshot';
+import { unit } from '@/lib/glucoseUnits';
 
 const HOUR = 3_600_000;
 const MIN = 60_000;
@@ -37,6 +38,7 @@ export function currentWidgetSnapshot(now = Date.now()): WidgetSnapshot {
   return buildWidgetSnapshot({
     now,
     sample,
+    units: unit,
     band: { low: BANDS.low, high: BANDS.high, urgentLow: BANDS.urgentLow },
     glucose: CGM_NOW.mgdl == null ? null : { mgdl: CGM_NOW.mgdl, trend: CGM_NOW.trend, trendLabel: CGM_NOW.trendLabel, at: readingAt },
     points,

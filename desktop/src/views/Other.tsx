@@ -15,8 +15,9 @@ import { PRESETS, type Layout } from '../layout/model';
 import { useStore } from '../state';
 import { BaChart, BaLegend } from '../tiles/faces';
 import { ChangeTimeline } from './Review';
-import { Basics, LearnedAboutYou, MacNotifications, YourLoopSettings, YourRanges } from './YourProfile';
+import { Basics, GlucoseUnits, LearnedAboutYou, MacNotifications, YourLoopSettings, YourRanges } from './YourProfile';
 import { rangeText } from '../data/ranges';
+import { unitLabel as gunit } from '@/lib/glucoseUnits';
 
 export function Changes() {
   return (
@@ -47,7 +48,7 @@ export function Settings({ go, layout, onReset, appearance, onAppearance }: { go
         <dl className="facts">
           <div><dt>Person</dt><dd>{PATIENT.name}{DATA.source === 'synthetic' ? ', synthetic' : ''}</dd></div>
           <div><dt>System</dt><dd>{PATIENT.setup}</dd></div>
-          <div><dt>Units</dt><dd>mg/dL · in range {rangeText()}</dd></div>
+          <div><dt>Units</dt><dd>{gunit()} · in range {rangeText()}</dd></div>
           <div><dt>Data</dt><dd>{PERIOD.label}, {READ.sensorWornPct}% sensor wear</dd></div>
           {DATA.source === 'synthetic' && <div><dt>Care team</dt><dd>{PATIENT.clinician} · {PATIENT.engagement.toLowerCase()}</dd></div>}
           <div><dt>Last packet</dt><dd>shared {packet.shared}</dd></div>
@@ -61,6 +62,7 @@ export function Settings({ go, layout, onReset, appearance, onAppearance }: { go
         </label>
         <ResetDashboard onReset={onReset} />
       </section>
+      <GlucoseUnits />
       <YourRanges />
       <YourLoopSettings />
       <MacNotifications />

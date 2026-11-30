@@ -1,10 +1,11 @@
 // Daily glucose: one column per day, oldest first, today last. Each column is
 // that day's spread: a thin line from the 5th to the 95th percentile, a bar
 // for the middle half, and a dot for the average, labelled in the detail.
-// One locked scale, 40–300 mg/dL (VIS-1); your in-range band always drawn
+// One locked scale, 40–300 mg/dL (VIS-1; drawn in mg/dL, labelled in your unit); your in-range band always drawn
 // (DM-2); a day not counted is hatched and says so (VIS-4).
 import type { DailyGlucose } from '../data/current';
 import { BANDS, type Bands } from '../data/ranges';
+import { glucose as gv, glucoseU as gvu } from '@/lib/glucoseUnits';
 
 const PAD = { L: 30, R: 8, T: 10, B: 22 };
 const YMIN = 40;
@@ -34,8 +35,8 @@ export function DailyChart({ days, today, W, H, values = false, sel = null, band
   const mean = counted.length ? Math.round(counted.reduce((t, d) => t + (d.meanMgdl ?? 0), 0) / counted.length) : null;
   const label = [
     `Daily glucose, ${days.length} days${today ? ' and today so far' : ''}.`,
-    mean != null ? `The average across ${counted.length} counted days is ${mean} mg/dL.` : '',
-    ...cols.map((d) => (d.meanMgdl == null || !d.usable && d !== today ? `${d.label}: not counted.` : `${d.label}: average ${d.meanMgdl} mg/dL, middle half ${d.p25}–${d.p75}, ${d.inRangePct}% in range.`)),
+    mean != null ? `The average across ${counted.length} counted days is ${gvu(mean)}.` : '',
+    ...cols.map((d) => (d.meanMgdl == null || !d.usable && d !== today ? `${d.label}: not counted.` : `${d.label}: average ${gvu(d.meanMgdl)}, middle half ${gv(d.p25)}–${gv(d.p75)}, ${d.inRangePct}% in range.`)),
   ].join(' ');
   const fill = (v: number) => (v < band.low ? 'var(--range-low)' : v > band.high ? 'var(--range-high)' : 'var(--range-in)');
   return (
@@ -49,7 +50,7 @@ export function DailyChart({ days, today, W, H, values = false, sel = null, band
       {[band.low, band.high].map((v) => (
         <g key={v}>
           <line x1={PAD.L} x2={PAD.L + pw} y1={y(v)} y2={y(v)} style={{ stroke: 'var(--range-in)' }} strokeWidth="1" opacity="0.6" />
-          <text x={PAD.L - 6} y={y(v) + 4} fontSize="10" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{v}</text>
+          <text x={PAD.L - 6} y={y(v) + 4} fontSize="10" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{gv(v)}</text>
         </g>
       ))}
       {mean != null && <line x1={PAD.L} x2={PAD.L + pw - (today ? cw : 0)} y1={y(mean)} y2={y(mean)} style={{ stroke: 'var(--ink-700)' }} strokeWidth="1" strokeDasharray="3 3" />}
@@ -67,7 +68,7 @@ export function DailyChart({ days, today, W, H, values = false, sel = null, band
                 <line x1={cx} x2={cx} y1={y(d.p95!)} y2={y(d.p5!)} style={{ stroke: 'var(--ink-500)' }} strokeWidth="1.2" />
                 <rect x={cx - bar / 2} y={y(d.p75!)} width={bar} height={Math.max(2, y(d.p25!) - y(d.p75!))} rx={Math.min(bar / 2, 6)} style={{ fill: 'var(--surface-0)', stroke: 'var(--ink-500)' }} strokeWidth="1" />
                 <circle cx={cx} cy={y(d.meanMgdl!)} r={Math.max(3, Math.min(5, bar / 2.5))} style={{ fill: fill(d.meanMgdl!), stroke: 'var(--surface-0)' }} strokeWidth="1.2" />
-                {values && (cw >= 22 || sel === i) && <text x={cx} y={y(d.p95!) - 4} fontSize="10" textAnchor="middle" style={{ fill: 'var(--ink-900)' }}>{d.meanMgdl}</text>}
+                {values && (cw >= 22 || sel === i) && <text x={cx} y={y(d.p95!) - 4} fontSize="10" textAnchor="middle" style={{ fill: 'var(--ink-900)' }}>{gv(d.meanMgdl)}</text>}
               </>
             )}
             {/* A regular date never sits under Today's label. */}

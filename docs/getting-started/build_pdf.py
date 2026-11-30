@@ -261,7 +261,7 @@ check('<b>A Nightscout site</b> that your Loop uploads to. LoopStack reads it. I
 check('<b>Admin access to that Nightscout site</b>, to make a read-only token (step 3). If someone else runs it for you, ask them to make one.', 'need_admin')
 check('<i>Optional:</i> an Anthropic API key if you want to ask questions about your data. Skip this for now.', 'need_ai')
 space(6)
-callout('<b>What is not here yet.</b> LoopStack for iPhone is not available to the public yet. Glucose units are mg/dL only; mmol/L is requested and tracked on GitHub. The Mac widget has to be built from source and needs Xcode. See "Something not working?" for details.', 'warn')
+callout('<b>What is not here yet.</b> LoopStack for iPhone is not available to the public yet. Glucose can show in mg/dL or mmol/L (Settings, Glucose units), but older downloads only have mg/dL. The Mac widget has to be built from source and needs Xcode. See "Something not working?" for details.', 'warn')
 para('Your notes', 'h3', gap=4)
 notes_box('notes_before', 'Anything to ask your care team, or to remember while you set up (stays in this file)', 90)
 
@@ -377,7 +377,7 @@ table([
     ['"LoopStack can\'t be opened"', 'Step 2. Privacy &amp; Security, then Open Anyway.'],
     ['Nothing loads after connecting', 'Open the address in a browser. Check the token has the readable role and the address starts with https://.'],
     ['Numbers look different from Clarity or your clinic\'s report', 'LoopStack scores against your own bands (Settings, Your ranges). The care-team review uses the standard 70 to 180 bands.'],
-    ['Glucose is in the wrong unit', 'mg/dL only for now. mmol/L is requested (issue 1) and not built yet.'],
+    ['Glucose is in the wrong unit', 'Open Settings, then Glucose units, and pick mg/dL or mmol/L. If you don\'t see it, your download is older: build from source (step 1, B) for the newest.'],
     ['The build fails', 'Check Node is 20 or later (node -v) and that both npm install steps finished. Run npm run doctor and send the result.'],
     ['The widget is missing', 'It only appears in builds made on a Mac with Xcode and an Apple developer team set up for it. A normal build still works without it.'],
 ], [190, CW - 190])

@@ -16,6 +16,7 @@ import { openCareNotes } from '../data/intent';
 import type { DailyGlucose } from '../data/dataset';
 import { STANDARD } from '../data/ranges';
 import { YourLoopSettings } from './YourProfile';
+import { glucose as gv, glucoseU as gvu, inUnit, unitLabel as gunit } from '@/lib/glucoseUnits';
 
 export interface BlockProps { route: Route; go: Go; terms?: Terms; numbered?: boolean; onEvidence?: (section: string) => void }
 
@@ -49,7 +50,7 @@ function ReadBlock({ terms, numbered }: { terms: Terms; numbered: boolean }) {
     <section className="panel" aria-labelledby="read-h">
       <div className="row between baseline">
         <h3 id="read-h" className="label">The read · {PERIOD.days} days{numbered ? ' · in review order' : ''}</h3>
-        <span className="caption">{terms.gmi} {READ.gmiPct}% · {terms.cv} {READ.cvPct}% · {terms.mean} {READ.meanMgdl} mg/dL</span>
+        <span className="caption">{terms.gmi} {READ.gmiPct}% · {terms.cv} {READ.cvPct}% · {terms.mean} {gvu(READ.meanMgdl)}</span>
       </div>
       <ol className="read" aria-label="Glucose read, in review order">
         {read.filter((r) => r.key !== 'agp').map((r) => (
@@ -67,7 +68,7 @@ function ReadBlock({ terms, numbered }: { terms: Terms; numbered: boolean }) {
 /** Summary statistics as a row of tiles: mean, GMI, CV, sensor use, days. */
 function StatsBlock({ terms }: { terms: Terms }) {
   const stats = [
-    { k: 'mean', label: terms.mean, value: `${READ.meanMgdl}`, unit: 'mg/dL' },
+    { k: 'mean', label: terms.mean, value: gv(READ.meanMgdl), unit: gunit() },
     { k: 'gmi', label: terms.gmi, value: `${READ.gmiPct}`, unit: '%' },
     { k: 'cv', label: terms.cv, value: `${READ.cvPct}`, unit: '%', note: 'goal 36% or lower' },
     { k: 'sensor', label: terms.sensor, value: `${READ.sensorWornPct}`, unit: '%', note: 'goal over 70%' },
@@ -97,7 +98,7 @@ function AgpBlock({ terms, numbered }: { terms: Terms; numbered: boolean }) {
     <section className="panel agp" aria-labelledby="agp-h">
       <div className="row between baseline">
         <h3 id="agp-h" className="label">{numbered ? '4 · ' : ''}{terms.agpTitle}</h3>
-        <span className="caption">median, 25–75% and 5–95% · 70–180 mg/dL target</span>
+        <span className="caption">median, 25–75% and 5–95% · {gv(70)}–{gv(180)} {gunit()} target</span>
       </div>
       <div className="agp-row">
         <Fit className="agp-fit">{({ w, h }) => <AgpChart W={w} H={h} />}</Fit>
@@ -187,7 +188,7 @@ function DailyBlock() {
         <span className="caption">{DAILY.days.filter((d) => d.usable).length} of {DAILY.days.length} days counted</span>
       </div>
       <Fit className="chart-md">{({ w, h }) => <DailyChart days={DAILY.days} today={null} W={w} H={h} band={STANDARD} />}</Fit>
-      <span className="caption">Dot: the day’s average · bar: its middle half · line: 5–95% · 70–180 mg/dL shaded</span>
+      <span className="caption">Dot: the day’s average · bar: its middle half · line: 5–95% · {gv(70)}–{gv(180)} {gunit()} shaded</span>
     </section>
   );
 }
@@ -338,9 +339,9 @@ function TrendsBlock({ terms }: { terms: Terms }) {
   const { first, second } = halves(DAILY.days);
   const rows: { k: string; a: number | null; b: number | null; unit: string }[] = [
     { k: terms.tir, a: first.tir, b: second.tir, unit: '%' },
-    { k: 'Below 70', a: first.below, b: second.below, unit: '%' },
-    { k: 'Above 180', a: first.above, b: second.above, unit: '%' },
-    { k: `Glucose ${terms.mean}`, a: first.mean, b: second.mean, unit: ' mg/dL' },
+    { k: `Below ${gv(70)}`, a: first.below, b: second.below, unit: '%' },
+    { k: `Above ${gv(180)}`, a: first.above, b: second.above, unit: '%' },
+    { k: `Glucose ${terms.mean}`, a: first.mean == null ? null : inUnit(first.mean), b: second.mean == null ? null : inUnit(second.mean), unit: ` ${gunit()}` },
   ];
   const delta = (a: number | null, b: number | null, unit: string) => {
     if (a == null || b == null) return '—';
@@ -355,9 +356,9 @@ function TrendsBlock({ terms }: { terms: Terms }) {
       </div>
       <Fit className="chart-sm">{({ w, h }) => <DailyRangeBars days={DAILY.days} W={w} H={h} />}</Fit>
       <ul className="tir-legend trend-legend">
-        <li><span className="sw" style={{ background: 'var(--range-high)' }} /><span>Above 180</span></li>
+        <li><span className="sw" style={{ background: 'var(--range-high)' }} /><span>Above {gv(180)}</span></li>
         <li className="in"><span className="sw" style={{ background: 'var(--range-in)' }} /><span>{terms.tir}</span></li>
-        <li><span className="sw" style={{ background: 'var(--range-low)' }} /><span>Below 70</span></li>
+        <li><span className="sw" style={{ background: 'var(--range-low)' }} /><span>Below {gv(70)}</span></li>
         <li><span className="sw outline" /><span>Not counted</span></li>
       </ul>
       <table className="trend-table">

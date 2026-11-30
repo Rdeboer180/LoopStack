@@ -12,6 +12,7 @@ import { BANDS } from '../data/ranges';
 import { loadNightscout, onPeriodLoading, onReading, periodLoading, readingNow } from '../data/source';
 import type { Go } from '../nav';
 import type { TileKind } from '../layout/model';
+import { glucose as gv } from '@/lib/glucoseUnits';
 
 /** What each tile opens: the detail that explains its number. */
 const OPENS: Record<GlanceKey, { tile: TileKind; label: string }> = {
@@ -55,7 +56,7 @@ export function toView(g: GlanceModel): GlanceViewModel {
       value: g.below.pct,
       digits: 1,
       unit: '%',
-      caption: `of readings under ${g.below.under} · ${g.below.urgentPct}% under ${g.below.urgentUnder}`,
+      caption: `of readings under ${gv(g.below.under)} · ${g.below.urgentPct}% under ${gv(g.below.urgentUnder)}`,
       trend: g.below.trend,
       trendNote: lowTrendNote(g.below.trend),
     },

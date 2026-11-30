@@ -26,6 +26,7 @@ import type { FaceProps } from './faces';
 import './favoritefoods.css';
 import { WD, WD_SHORT, weekdayRows, weekdayTrend, type WeekdayHours } from '../data/mealWeekday';
 import { expandFrom, morphInTile, vtName } from '../ui/expand';
+import { glucose as gv, glucoseU as gvu, glucoseDelta as gvd, unitLabel as gunit } from '@/lib/glucoseUnits';
 
 /** How a weekday's hours run on any food, from the weekday grid (the same one Weekday by hour reads). */
 const gridHours: WeekdayHours = (wd, h) => { const c = DATA.WEEKDAY_GRID.days[wd]?.hours[h]; return c ? { lowPct: c.lowPct, highPct: c.highPct } : null; };
@@ -63,14 +64,14 @@ function ByWeekday({ meals, name }: { meals: readonly MealResponse[]; name: stri
 }
 
 const UNNAMED = 'Carbs';
-const OUTCOME_WORD: Record<MealOutcome, string> = { in: `Stayed ${rangeText()}`, high: `Above ${BANDS.high}`, low: `Below ${BANDS.low}` };
+const OUTCOME_WORD: Record<MealOutcome, string> = { in: `Stayed ${rangeText()}`, high: `Above ${gv(BANDS.high)}`, low: `Below ${gv(BANDS.low)}` };
 const OUTCOME_SHORT: Record<MealOutcome, string> = { in: 'in range', high: 'high', low: 'low' };
 
 export type FoodSort = 'recent' | 'most' | 'out';
 const SORTS: { value: FoodSort; label: string; title: string }[] = [
   { value: 'recent', label: 'Recent', title: 'Most recently eaten first' },
   { value: 'most', label: 'Most eaten', title: 'Eaten the most times first' },
-  { value: 'out', label: 'Out of range', title: `Most times above ${BANDS.high} or below ${BANDS.low} first` },
+  { value: 'out', label: 'Out of range', title: `Most times above ${gv(BANDS.high)} or below ${gv(BANDS.low)} first` },
 ];
 const SORT_KEY = 'loopstack.foodSort';
 
@@ -126,8 +127,8 @@ function outcomeLine(g: MealGroup, long = false): string {
   const part = (k: MealOutcome, n: number, danger: number, edge: string) => `${n} ${OUTCOME_SHORT[k]}${long && danger ? ` (${danger} ${edge})` : ''}`;
   return [
     o.in ? `${o.in} ${OUTCOME_SHORT.in}` : '',
-    o.high ? part('high', o.high, b.high3, `over ${BANDS.high + 40}`) : '',
-    o.low ? part('low', o.low, b.low3, `under ${BANDS.urgentLow - 5}`) : '',
+    o.high ? part('high', o.high, b.high3, `over ${gv(BANDS.high + 40)}`) : '',
+    o.low ? part('low', o.low, b.low3, `under ${gv(BANDS.urgentLow - 5)}`) : '',
   ].filter(Boolean).join(' · ');
 }
 
@@ -158,7 +159,7 @@ function OutcomeChip({ m }: { m: MealResponse }) {
   return (
     <span className={`ff-chip ${m.outcome}`}>
       <i className={`ff-mark ${m.outcome}`} aria-hidden="true" />
-      {OUTCOME_WORD[m.outcome]}{value != null ? ` · ${value}` : ''}
+      {OUTCOME_WORD[m.outcome]}{value != null ? ` · ${gv(value)}` : ''}
     </span>
   );
 }
@@ -193,7 +194,7 @@ export function scopeStats(meals: readonly (Pick<MealResponse, 'observedMin' | '
   };
 }
 const outcomesLine = (o: { in: number; high: number; low: number }) =>
-  [o.in ? `${o.in} stayed ${rangeText()}` : '', o.high ? `${o.high} above ${BANDS.high}` : '', o.low ? `${o.low} below ${BANDS.low}` : ''].filter(Boolean).join(' · ') || '—';
+  [o.in ? `${o.in} stayed ${rangeText()}` : '', o.high ? `${o.high} above ${gv(BANDS.high)}` : '', o.low ? `${o.low} below ${gv(BANDS.low)}` : ''].filter(Boolean).join(' · ') || '—';
 
 /**
  * A food's typical glucose after it (median and middle half of `meals`, 70–180 shaded) with one
@@ -279,15 +280,15 @@ function FoodChart({ meals, highlight, W, H, compact = false, span = WINDOW_MIN,
   const cs = compact ? 3.5 : 5;
   const peak = b.reduce<CurveBand | null>((a, x) => (!a || x.p50 > a.p50 ? x : a), null);
   const label = [
-    b.length ? `Usually after it (${meals.length} ${meals.length === 1 ? 'time' : 'times'}): starts at ${b[0].p50}, peaks near ${peak!.p50} mg/dL ${dur(peak!.t)} after.` : 'Not enough readings to draw the usual curve.',
-    highlight ? `${highlight.when}: ${highlight.startMgdl} to a peak of ${highlight.peakMgdl} at ${dur(highlight.peakAfterMin)}, ${OUTCOME_WORD[highlight.outcome].toLowerCase()}.${pins.length ? ` More carbs: ${pins.map((a) => `${a.grams} grams at ${dur(a.min)}${a.sameMeal ? ', same meal' : ', a separate meal'}`).join('; ')}.` : ''}${cut != null ? ' The line is dashed after the separate meal and not counted in the usual curve.' : ''}` : '',
+    b.length ? `Usually after it (${meals.length} ${meals.length === 1 ? 'time' : 'times'}): starts at ${gv(b[0].p50)}, peaks near ${gvu(peak!.p50)} ${dur(peak!.t)} after.` : 'Not enough readings to draw the usual curve.',
+    highlight ? `${highlight.when}: ${gv(highlight.startMgdl)} to a peak of ${gv(highlight.peakMgdl)} at ${dur(highlight.peakAfterMin)}, ${OUTCOME_WORD[highlight.outcome].toLowerCase()}.${pins.length ? ` More carbs: ${pins.map((a) => `${a.grams} grams at ${dur(a.min)}${a.sameMeal ? ', same meal' : ', a separate meal'}`).join('; ')}.` : ''}${cut != null ? ' The line is dashed after the separate meal and not counted in the usual curve.' : ''}` : '',
     entered != null && observed != null ? `Entered ${dur(entered)}, observed ${dur(observed)}: ${durationDelta(entered, observed)!.text}.` : '',
-    `${BANDS.low} to ${BANDS.high} shaded.`,
+    `${gv(BANDS.low)} to ${gv(BANDS.high)} shaded.`,
   ].filter(Boolean).join(' ');
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={label} style={{ display: 'block' }}>
       <rect x={pad.L} y={Y(BANDS.high)} width={pw} height={Y(BANDS.low) - Y(BANDS.high)} style={{ fill: 'var(--range-in-soft)' }} />
-      {!compact && [BANDS.low, BANDS.high].map((v) => <text key={v} x={pad.L - 6} y={Y(v) + 4} fontSize="10" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{v}</text>)}
+      {!compact && [BANDS.low, BANDS.high].map((v) => <text key={v} x={pad.L - 6} y={Y(v) + 4} fontSize="10" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{gv(v)}</text>)}
       {b.length > 1 && <path d={`M${pts('p75').join('L')}L${pts('p25').reverse().join('L')}Z`} style={{ fill: 'var(--ink-300)' }} opacity="0.5" />}
       {b.length > 1 && <path d={`M${pts('p50').join('L')}`} fill="none" style={{ stroke: 'var(--ink-600)' }} strokeWidth={compact ? 1.4 : 2} strokeLinejoin="round" />}
       {pins.map((a) => (
@@ -319,7 +320,7 @@ function FoodChart({ meals, highlight, W, H, compact = false, span = WINDOW_MIN,
 }
 
 /** How one time went, in a few words: "peaked 204 at 1h, above 180". */
-const effectOf = (m: MealResponse) => `peaked ${m.peakMgdl} at ${dur(m.peakAfterMin)} · ${OUTCOME_WORD[m.outcome].toLowerCase()}${m.observedMin != null ? ` · absorbed in ${dur(m.observedMin)}` : ''}`;
+const effectOf = (m: MealResponse) => `peaked ${gv(m.peakMgdl)} at ${dur(m.peakAfterMin)} · ${OUTCOME_WORD[m.outcome].toLowerCase()}${m.observedMin != null ? ` · absorbed in ${dur(m.observedMin)}` : ''}`;
 
 /**
  * One food, focused (the board's model): its typical response first, for all observed times or the
@@ -356,7 +357,7 @@ function FoodFocus({ g, scale, wide, actions }: { g: MealGroup; scale: number; w
         </div>
         <div className="ff-focus-stats">
           <span><span className="caption">Absorbed in, Loop’s count</span><b>{st.observedMin == null ? '—' : dur(st.observedMin)}</b><span className="caption">{of} · {dur(st.enteredMin)} entered{durationDelta(st.enteredMin, st.observedMin) ? ` · ${durationDelta(st.enteredMin, st.observedMin)!.text}` : ''}</span></span>
-          <span><span className="caption">Rise</span><b>+{st.rise ?? '—'}</b><span className="caption">mg/dL at {dur(st.peakAfterMin)}, {of}{st.riseMin != null ? ` · rise landed by ${dur(st.riseMin)}` : ''}</span></span>
+          <span><span className="caption">Rise</span><b>+{gvd(st.rise)}</b><span className="caption">{gunit()} at {dur(st.peakAfterMin)}, {of}{st.riseMin != null ? ` · rise landed by ${dur(st.riseMin)}` : ''}</span></span>
           <span className="full"><span className="caption">Afterwards</span><b className="ff-dd-out">{outcomesLine(st.outcomes)}</b><span className="caption">{scope === 'all' ? `of all ${st.n} times` : 'of the last 3'}</span></span>
           <Durations entered={st.enteredMin} observed={st.observedMin} scale={scale} />
         </div>
@@ -373,7 +374,7 @@ function FoodFocus({ g, scale, wide, actions }: { g: MealGroup; scale: number; w
                 <button type="button" className="ff-time" aria-pressed={m.id === pickedId} onClick={() => setPickedId(m.id === pickedId ? null : m.id)}>
                   <span className="ff-time-when">{m.when}</span>
                   <span>{m.carbsG} g · {m.bolusU} U</span>
-                  <span>{m.startMgdl} → {m.peakMgdl} <span className="caption">at {dur(m.peakAfterMin)}</span></span>
+                  <span>{gv(m.startMgdl)} → {gv(m.peakMgdl)} <span className="caption">at {dur(m.peakAfterMin)}</span></span>
                   <OutcomeChip m={m} />
                   <span>{m.observedMin == null ? 'absorbing' : dur(m.observedMin)}</span>
                 </button>
@@ -384,7 +385,7 @@ function FoodFocus({ g, scale, wide, actions }: { g: MealGroup; scale: number; w
         {picked && (
           <dl className="ff-vs" aria-label="This time against typical">
             <div><dt>This time</dt><dd>{picked.when}</dd></div>
-            <div><dt>Peak</dt><dd>{picked.peakMgdl} <span className="caption">vs {st.peakMgdl ?? '—'} typical</span></dd></div>
+            <div><dt>Peak</dt><dd>{gv(picked.peakMgdl)} <span className="caption">vs {gv(st.peakMgdl)} typical</span></dd></div>
             <div><dt>Absorbed in</dt><dd>{picked.observedMin == null ? '—' : dur(picked.observedMin)} <span className="caption">vs {st.observedMin == null ? '—' : dur(st.observedMin)}</span></dd></div>
             <div><dt>Rise landed in</dt><dd>{picked.riseMin == null ? '—' : dur(picked.riseMin)} <span className="caption">90% of the rise</span></dd></div>
             <div><dt>Carbs · bolus</dt><dd>{picked.carbsG} g · {picked.bolusU} U <span className="caption">{dur(picked.enteredMin)} entered</span></dd></div>
@@ -591,7 +592,7 @@ function FoodPeek({ g, onBack, onMore }: { g: MealGroup; onBack: () => void; onM
           {last && <Fit className="ff-peek-chart">{({ w, h: ch }) => <FoodChart meals={shown} highlight={last} W={w} H={ch} span={durationSpan(entered, observed)} entered={entered} observed={observed} />}</Fit>}
           <div className="ff-peek-stats">
             <span><span className="caption">Absorbed in, Loop’s count</span><span className="ff-peek-val"><b>{st.observedMin == null ? '—' : dur(st.observedMin)}</b><span className="caption">median of {st.n} · {dur(st.enteredMin)} entered{delta && delta.min !== 0 ? ` · ${delta.text}` : ''}</span></span></span>
-            <span><span className="caption">Rise</span><span className="ff-peek-val"><b>+{st.rise ?? '—'}</b><span className="caption">mg/dL at {dur(st.peakAfterMin)}, median of {st.n}</span></span></span>
+            <span><span className="caption">Rise</span><span className="ff-peek-val"><b>+{gvd(st.rise)}</b><span className="caption">{gunit()} at {dur(st.peakAfterMin)}, median of {st.n}</span></span></span>
             <span><span className="caption">Afterwards, all {st.n} times</span><span className="ff-peek-val"><b className="ff-dd-out">{outcomesLine(st.outcomes)}</b></span></span>
           </div>
         </div>
@@ -687,7 +688,7 @@ function LastTimes({ meals }: { meals: readonly MealResponse[] }) {
   const dots = lastTimes(meals);
   if (!dots.length) return null;
   const inN = dots.filter((d) => d.kind === 'in').length;
-  const words = `${inN} of the last ${dots.length} stayed 70–180`;
+  const words = `${inN} of the last ${dots.length} stayed ${gv(70)}–${gv(180)}`;
   const short = `${inN} of last ${dots.length} in range`;
   return (
     <span className="ff-dots-wrap" role="img" aria-label={`The last ${dots.length} times, oldest first: ${dots.map((d) => DOT_WORD[d.kind]).join(', ')}. ${words}.`}>
@@ -732,12 +733,12 @@ function FoodCard({ g, open, onToggle, id }: { g: MealGroup; open: boolean; onTo
             <Fit className="ff-card-fit">{({ w, h }) => <FoodChart meals={meals} highlight={last} W={w} H={h} compact span={span} entered={last?.enteredMin ?? null} observed={last?.observedMin ?? null} />}</Fit>
             {g.medianObservedMin != null && <span className="ff-sticker">~{halfHours(g.medianObservedMin)}</span>}
           </span>
-          <span className="small"><span className="strong">{last.peakMgdl}</span> peak at {dur(last.peakAfterMin)} · <span className={`ff-word ${last.outcome}`}>{OUTCOME_WORD[last.outcome]}</span></span>
+          <span className="small"><span className="strong">{gv(last.peakMgdl)}</span> peak at {dur(last.peakAfterMin)} · <span className={`ff-word ${last.outcome}`}>{OUTCOME_WORD[last.outcome]}</span></span>
           {last.enteredMin != null && last.observedMin != null && <span className="caption">Entered {dur(last.enteredMin)} · took {dur(last.observedMin)}{lastDelta && lastDelta.min !== 0 ? ` (${lastDelta.min > 0 ? '+' : '−'}${dur(Math.abs(lastDelta.min))})` : ''}</span>}
           {more && <span className="caption">{more}</span>}
         </> : <span className="caption">No readings after it yet</span>}
         <span className="ff-card-foot">
-          <span className="caption">{g.n} times · usually +{g.medianRiseMgdl} mg/dL</span>
+          <span className="caption">{g.n} times · usually +{gvd(g.medianRiseMgdl)} {gunit()}</span>
           <LastTimes meals={meals} />
         </span>
       </button>

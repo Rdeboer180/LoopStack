@@ -7,6 +7,8 @@ import { useState, type PointerEvent } from 'react';
 import type { Pt } from '../data/current';
 import { BANDS, type Bands } from '../data/ranges';
 import { hourTick } from '../data/derive';
+import { glucose as gv, glucoseU as gvu } from '@/lib/glucoseUnits';
+import { glucoseGrid, glucoseTick } from '@/lib/glucoseUnits';
 
 const PAD = { L: 36, R: 40, T: 14, B: 24 };
 
@@ -62,7 +64,7 @@ export function CgmChart({ W, H, readings, prediction = [], x0, x1, bands = BAND
   const step = tickStep(span);
   const ticks: number[] = [];
   for (let h = Math.ceil(x0 / step) * step; h <= x1 + 1e-6; h += step) ticks.push(h);
-  const grid = [50, 100, 150, 200, 250, 300, 350, 400].filter((v) => v > ymin && v < ymax && Math.abs(v - bands.high) > 12 && Math.abs(v - bands.low) > 12);
+  const grid = glucoseGrid().filter((v) => v > ymin && v < ymax && Math.abs(v - bands.high) > 12 && Math.abs(v - bands.low) > 12);
   const last = shown[shown.length - 1] ?? null;
   const predPath = pred.length > 1 ? `M${pred.map(([h, v]) => `${X(h).toFixed(1)} ${Y(v).toFixed(1)}`).join(' L')}` : null;
 
@@ -93,14 +95,14 @@ export function CgmChart({ W, H, readings, prediction = [], x0, x1, bands = BAND
       {!compact && grid.map((v) => (
         <g key={`g${v}`}>
           <line x1={pad.L} x2={pad.L + pw} y1={Y(v)} y2={Y(v)} style={{ stroke: 'var(--ink-200)' }} strokeWidth="1" strokeDasharray="2 4" />
-          <text x={pad.L - 6} y={Y(v) + 4} fontSize="11" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{v}</text>
+          <text x={pad.L - 6} y={Y(v) + 4} fontSize="11" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{glucoseTick(v)}</text>
         </g>
       ))}
       {/* Your low and high, labelled at the right like a CGM. */}
       {([['high', bands.high], ['low', bands.low]] as const).map(([k, v]) => (
         <g key={k}>
           <line x1={pad.L} x2={pad.L + pw} y1={Y(v)} y2={Y(v)} style={{ stroke: k === 'high' ? 'var(--range-high)' : 'var(--range-low)' }} strokeWidth="1.5" />
-          <text x={compact ? pad.L - 4 : pad.L + pw + 6} y={Y(v) + 4} fontSize={compact ? 9 : 11} fontWeight="600" textAnchor={compact ? 'end' : 'start'} style={{ fill: 'var(--ink-900)' }}>{v}</text>
+          <text x={compact ? pad.L - 4 : pad.L + pw + 6} y={Y(v) + 4} fontSize={compact ? 9 : 11} fontWeight="600" textAnchor={compact ? 'end' : 'start'} style={{ fill: 'var(--ink-900)' }}>{gv(v)}</text>
         </g>
       ))}
       {/* Now, and Loop's prediction past it. */}
@@ -123,7 +125,7 @@ export function CgmChart({ W, H, readings, prediction = [], x0, x1, bands = BAND
           <circle cx={X(hv[0])} cy={Y(hv[1])} r={r + 2.5} style={{ fill: FILL[toneOf(hv[1], bands)], stroke: 'var(--surface-0)' }} strokeWidth="2" />
           <g transform={`translate(${Math.min(pad.L + pw - tipW, Math.max(pad.L, X(hv[0]) - tipW / 2))} ${Math.max(pad.T, Y(hv[1]) - 52)})`}>
             <rect width={tipW} height="40" rx="8" style={{ fill: 'var(--surface-0)', stroke: 'var(--ink-200)' }} />
-            <text x="10" y="17" fontSize="13" fontWeight="600" style={{ fill: 'var(--ink-900)' }}>{hv[1]} mg/dL</text>
+            <text x="10" y="17" fontSize="13" fontWeight="600" style={{ fill: 'var(--ink-900)' }}>{gvu(hv[1])}</text>
             <text x="10" y="32" fontSize="11" style={{ fill: 'var(--ink-700)' }}>{clockOf(hv[0])}</text>
           </g>
         </g>

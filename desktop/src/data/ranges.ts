@@ -17,6 +17,7 @@ import {
   type TherapyField,
 } from '@/data/loopTherapyStore';
 import { sampleUserProfile } from '@/data/userProfile';
+import { glucoseRange } from '@/lib/glucoseUnits';
 
 export interface Bands {
   /** Below this is urgent low. */
@@ -42,8 +43,8 @@ export const reloadBands = () => { BANDS = fromStore(); return BANDS; };
 
 export const isStandard = (b: Bands = BANDS) => b.urgentLow === STANDARD.urgentLow && b.low === STANDARD.low && b.high === STANDARD.high;
 
-/** "65–180" */
-export const rangeText = (b: Bands = BANDS) => `${b.low}–${b.high}`;
+/** "65–180", or "3.6–10.0" in mmol/L */
+export const rangeText = (b: Bands = BANDS) => glucoseRange(b.low, b.high);
 
 /** Where a reading falls, from urgent low to very high. */
 export type BandKey = 'urgent' | 'low' | 'in' | 'high' | 'veryHigh';

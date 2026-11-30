@@ -6,6 +6,7 @@
 import { buildAlerts, type AlertCategory, type PendingAlert } from '@/lib/alerts/alertEngine';
 import { activeCategories, loadNotificationPrefs, type NotificationPrefs } from '@/data/notificationPrefs';
 import { CGM_NOW, DATA } from './current';
+import { convertText } from '@/lib/glucoseUnits';
 
 /** What the Mac can work out today. The rest needs engines the desktop doesn't run yet; they stay on the phone. */
 export const MAC_CATEGORIES: ReadonlySet<AlertCategory> = new Set<AlertCategory>(['trend_heads_up', 'day_report', 'data_health']);
@@ -37,7 +38,7 @@ export async function askMac(): Promise<MacPermission> {
 
 export function showOnMac(title: string, body: string): boolean {
   if (macPermission() !== 'granted') return false;
-  try { new Notification(title, { body, silent: false }); return true; } catch { return false; }
+  try { new Notification(convertText(title), { body: convertText(body), silent: false }); return true; } catch { return false; }
 }
 
 // One timer per queued alert, rebuilt whenever the preferences or the data change.

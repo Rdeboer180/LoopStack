@@ -8,6 +8,7 @@ import { BANDS, rangeText, type Bands } from './ranges';
 import { nowStatus } from './glucoseNow';
 import { ringStroke } from '../ui/DayRings';
 import { stretches } from '@/components/Glance/glanceNotes';
+import { glucose as gv } from '@/lib/glucoseUnits';
 
 /** A reading older than this greys out and says how old (DM-1). */
 export const STALE_MIN = 15;
@@ -71,7 +72,7 @@ export function buildGlance(D: Dataset, b: Bands = BANDS): GlanceModel {
   const ins = D.INSULIN;
   return {
     periodLabel: `${D.PERIOD.days}d`,
-    headline: has ? `${Math.round(m.inRangePct)}% in range, average ${Math.round(D.READ.meanMgdl)}` : 'No readings in this period yet',
+    headline: has ? `${Math.round(m.inRangePct)}% in range, average ${gv(D.READ.meanMgdl)}` : 'No readings in this period yet',
     headsUp: D.HEADS_UP ? `${D.HEADS_UP.title}` : null,
     now: {
       mgdl: finite(c.mgdl),

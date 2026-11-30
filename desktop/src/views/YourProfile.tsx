@@ -12,19 +12,39 @@ import { loadNotificationPrefs, saveNotificationPrefs, type NotificationPrefs } 
 import { askMac, MAC_CATEGORIES, macPermission, macQueue, scheduleOnMac, showOnMac, type MacPermission } from '../data/notify';
 import { DATA, PATIENT } from '../data/current';
 import { Segmented } from '../ui/kit';
+import { glucose as gv, glucoseBelow, glucoseInput, glucoseRange as gvr, isMmol, parseGlucose, saveUnit, unit as currentUnit, unitLabel as gunit, type GlucoseUnit } from '@/lib/glucoseUnits';
+
+/** mg/dL or mmol/L. A display choice only: everything is stored and scored in mg/dL, so no band, reading or setting changes. */
+export function GlucoseUnits() {
+  const change = (next: GlucoseUnit) => {
+    if (next === currentUnit) return;
+    saveUnit(next);
+    // Every label, axis and sentence is written once when the page loads, so a fresh load keeps them all in one unit.
+    window.location.reload();
+  };
+  return (
+    <section className="panel stack-12" aria-labelledby="units-h">
+      <h2 id="units-h" className="h3">Glucose units</h2>
+      <p className="small">How glucose is shown everywhere in LoopStack, including the care-team review and its PDF. mmol/L shows one decimal, like 3.9 to 10.0 for 70 to 180 mg/dL. Nothing stored or scored changes, and Loop is never touched.</p>
+      <Segmented label="Glucose units" value={currentUnit} onChange={change} items={[{ value: 'mgdl', label: 'mg/dL' }, { value: 'mmol', label: 'mmol/L' }]} />
+    </section>
+  );
+}
 
 /** Urgent low, low and in range, read back first; Edit opens the three numbers the phone edits. */
 export function YourRanges() {
   const [editing, setEditing] = useState(false);
-  const [urgent, setUrgent] = useState(String(BANDS.urgentLow));
-  const [low, setLow] = useState(String(BANDS.low));
-  const [high, setHigh] = useState(String(BANDS.high));
+  const [urgent, setUrgent] = useState(glucoseInput(BANDS.urgentLow));
+  const [low, setLow] = useState(glucoseInput(BANDS.low));
+  const [high, setHigh] = useState(glucoseInput(BANDS.high));
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   const save = (e: FormEvent) => {
     e.preventDefault();
-    const problem = saveBands({ urgentLow: Number(urgent), low: Number(low), high: Number(high) });
+    // A field left as it was keeps its stored mg/dL, so opening this in mmol/L and saving never moves a band by a rounding step.
+    const val = (text: string, original: number) => (text === glucoseInput(original) ? original : parseGlucose(text) ?? NaN);
+    const problem = saveBands({ urgentLow: val(urgent, BANDS.urgentLow), low: val(low, BANDS.low), high: val(high, BANDS.high) });
     if (problem) { setError(problem); return; }
     setError(null);
     setSaved(true);
@@ -42,22 +62,22 @@ export function YourRanges() {
       </div>
       <p className="small">How the dashboard scores your readings: in range, low and urgent low. The same bands as Profile → Targets on your phone. Changing them never changes Loop or your pump.</p>
       <dl className="facts">
-        <div><dt>In range</dt><dd>{rangeText()} mg/dL</dd></div>
-        <div><dt>Low</dt><dd>{BANDS.urgentLow}–{BANDS.low - 1} mg/dL</dd></div>
-        <div><dt>Urgent low</dt><dd>under {BANDS.urgentLow} mg/dL</dd></div>
+        <div><dt>In range</dt><dd>{rangeText()} {gunit()}</dd></div>
+        <div><dt>Low</dt><dd>{gv(BANDS.urgentLow)}–{glucoseBelow(BANDS.low)} {gunit()}</dd></div>
+        <div><dt>Urgent low</dt><dd>under {gv(BANDS.urgentLow)} {gunit()}</dd></div>
       </dl>
-      {!isStandard() && <p className="caption">Your own bands. Standard reports score {STANDARD.low}–{STANDARD.high} with urgent low under {STANDARD.urgentLow}, so the dashboard won’t match Clarity or a clinic report. The care-team review keeps the standard bands.</p>}
+      {!isStandard() && <p className="caption">Your own bands. Standard reports score {gvr(STANDARD.low, STANDARD.high)} with urgent low under {gv(STANDARD.urgentLow)}, so the dashboard won’t match Clarity or a clinic report. The care-team review keeps the standard bands.</p>}
       {editing && (
         <form className="ns-form" onSubmit={save} aria-label="Edit your ranges">
-          <label>{lim.urgentLowMgdl.label}, mg/dL
-            <input type="number" inputMode="numeric" min={lim.urgentLowMgdl.min} max={lim.urgentLowMgdl.max} step={1} value={urgent} onChange={(e) => setUrgent(e.target.value)} required aria-describedby="ranges-urgent-hint" />
+          <label>{lim.urgentLowMgdl.label}, {gunit()}
+            <input type="number" inputMode="decimal" min={glucoseInput(lim.urgentLowMgdl.min)} max={glucoseInput(lim.urgentLowMgdl.max)} step={isMmol() ? 0.1 : 1} value={urgent} onChange={(e) => setUrgent(e.target.value)} required aria-describedby="ranges-urgent-hint" />
           </label>
-          <span id="ranges-urgent-hint" className="caption">Readings below this count as urgent low rather than low. Standard reports use 54; yours is what you treat differently.</span>
-          <label>{lim.targetLowMgdl.label}, mg/dL
-            <input type="number" inputMode="numeric" min={lim.targetLowMgdl.min} max={lim.targetLowMgdl.max} step={1} value={low} onChange={(e) => setLow(e.target.value)} required />
+          <span id="ranges-urgent-hint" className="caption">Readings below this count as urgent low rather than low. Standard reports use {gv(54)}; yours is what you treat differently.</span>
+          <label>{lim.targetLowMgdl.label}, {gunit()}
+            <input type="number" inputMode="decimal" min={glucoseInput(lim.targetLowMgdl.min)} max={glucoseInput(lim.targetLowMgdl.max)} step={isMmol() ? 0.1 : 1} value={low} onChange={(e) => setLow(e.target.value)} required />
           </label>
-          <label>{lim.targetHighMgdl.label}, mg/dL
-            <input type="number" inputMode="numeric" min={lim.targetHighMgdl.min} max={lim.targetHighMgdl.max} step={1} value={high} onChange={(e) => setHigh(e.target.value)} required />
+          <label>{lim.targetHighMgdl.label}, {gunit()}
+            <input type="number" inputMode="decimal" min={glucoseInput(lim.targetHighMgdl.min)} max={glucoseInput(lim.targetHighMgdl.max)} step={isMmol() ? 0.1 : 1} value={high} onChange={(e) => setHigh(e.target.value)} required />
           </label>
           <div className="row wrap">
             <button type="submit" className="solid-btn">Save and read again</button>
@@ -174,16 +194,16 @@ export function YourLoopSettings({ audience = 'patient' }: { audience?: 'patient
         ? `${ns ? `From ${PATIENT.first}’s Nightscout profile, saved ${saved}.` : 'The sample patient’s settings.'} These are Loop’s own settings, the values its automatic adjustments start from. ${PATIENT.first} changes them in Loop; LoopStack only reads them.`
         : `${ns ? `From your Nightscout profile, saved ${saved}.` : 'The sample patient’s settings, as the phone app records them.'} Read only: you change these in Loop. Suggestions measure against them.`}</p>
       <dl className="facts">
-        <div><dt>Correction range</dt><dd>{t.correctionRange.map((r) => `${r.low}–${r.high}${t.correctionRange.length > 1 ? ` from ${clock(r.startMinutes)}` : ''}`).join(' · ')} mg/dL</dd></div>
-        <div><dt>Pre-meal range</dt><dd>{t.preMealRange.low}–{t.preMealRange.high} mg/dL{fromPhone}</dd></div>
-        <div><dt>Glucose safety limit</dt><dd>{t.glucoseSafetyLimitMgdl} mg/dL{fromPhone}</dd></div>
+        <div><dt>Correction range</dt><dd>{t.correctionRange.map((r) => `${gv(r.low)}–${gv(r.high)}${t.correctionRange.length > 1 ? ` from ${clock(r.startMinutes)}` : ''}`).join(' · ')} {gunit()}</dd></div>
+        <div><dt>Pre-meal range</dt><dd>{gv(t.preMealRange.low)}–{gv(t.preMealRange.high)} {gunit()}{fromPhone}</dd></div>
+        <div><dt>Glucose safety limit</dt><dd>{gv(t.glucoseSafetyLimitMgdl)} {gunit()}{fromPhone}</dd></div>
         <div><dt>Max basal · max bolus</dt><dd>{t.maxBasalRate} U/hr · {t.maxBolus} U{fromPhone}</dd></div>
         <div><dt>Insulin duration</dt><dd>{t.insulinDurationHours} h{fromPhone}</dd></div>
       </dl>
       <div className="loop-schedules">
         <Schedule title="Basal rates" unit="U/hr" rows={t.basalSchedule.map((e) => ({ startMinutes: e.startMinutes, text: e.value.toFixed(2) }))} />
         <Schedule title="Carb ratios" unit="g per U" rows={t.carbRatioSchedule.map((e) => ({ startMinutes: e.startMinutes, text: String(Math.round(e.value * 10) / 10) }))} />
-        <Schedule title="Insulin sensitivity" unit="mg/dL per U" rows={t.insulinSensitivitySchedule.map((e) => ({ startMinutes: e.startMinutes, text: String(Math.round(e.value)) }))} />
+        <Schedule title="Insulin sensitivity" unit={`${gunit()} per U`} rows={t.insulinSensitivitySchedule.map((e) => ({ startMinutes: e.startMinutes, text: gv(e.value) }))} />
       </div>
     </section>
   );

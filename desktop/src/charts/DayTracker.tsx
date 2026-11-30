@@ -5,6 +5,7 @@
 import { DATA, DAY, type Dataset } from '../data/current';
 import { hourName, hourTick, rangeLabel } from '../data/derive';
 import { BANDS } from '../data/ranges';
+import { glucose as gv, glucoseU as gvu, unitLabel as gunit } from '@/lib/glucoseUnits';
 
 const PAD = { L: 92, R: 34, T: 22, B: 20 };
 
@@ -41,7 +42,7 @@ export function DayTrackerChart({ day = DAY, W, H, now, compact = false }: { day
   const cobPeak = peakAt(day.cob);
   const label = [
     `Day tracker, the average ${day.name} over the last ${day.weeks} weeks, by hour.`,
-    lows.length ? `Glucose dips below ${BANDS.low} mg/dL at ${lows.map(([g, h]) => `${hourName(h)}, ${g}`).join(' and ')} mg/dL${st ? `, inside the shaded ${rangeLabel(st[0], st[1])} stretch` : ''}.` : `Glucose stays at or above ${BANDS.low} mg/dL in every hour.`,
+    lows.length ? `Glucose dips below ${gvu(BANDS.low)} at ${lows.map(([g, h]) => `${hourName(h)}, ${gv(g)}`).join(' and ')} ${gunit()}${st ? `, inside the shaded ${rangeLabel(st[0], st[1])} stretch` : ''}.` : `Glucose stays at or above ${gvu(BANDS.low)} in every hour.`,
     `Active insulin peaks at ${day.iob[iobPeak].toFixed(1)} U around ${hourName(iobPeak)}.`,
     exTop ? `The most exercise is at ${hourName(exTop[0])}, ${Math.round(exTop[1])} minutes.` : 'No exercise recorded.',
     `Active carbs peak at ${Math.round(day.cob[cobPeak])} g around ${hourName(cobPeak)}.`,
@@ -62,7 +63,7 @@ export function DayTrackerChart({ day = DAY, W, H, now, compact = false }: { day
       {[BANDS.low, BANDS.high].map((v) => (
         <g key={v}>
           <line x1={PAD.L} x2={PAD.L + pw} y1={gy(v)} y2={gy(v)} style={{ stroke: 'var(--range-in)' }} strokeWidth="1" opacity="0.6" />
-          <text x={W - PAD.R + 6} y={gy(v) + 4} fontSize="11" style={labelStyle}>{v}</text>
+          <text x={W - PAD.R + 6} y={gy(v) + 4} fontSize="11" style={labelStyle}>{gv(v)}</text>
         </g>
       ))}
       <path d={`M${day.glucose.map((g, h) => `${x(h).toFixed(1)} ${gy(g).toFixed(1)}`).join('L')}`} fill="none" style={{ stroke: 'var(--ink-500)' }} strokeWidth="1.5" strokeLinejoin="round" />
@@ -72,7 +73,7 @@ export function DayTrackerChart({ day = DAY, W, H, now, compact = false }: { day
           : <circle key={h} cx={x(h)} cy={gy(g)} r="2.6" style={{ fill: g > BANDS.high ? 'var(--range-high)' : 'var(--range-in)' }} />
       ))}
       {lows.length > 0 && !compact && (
-        <text x={x(lows[0][1]) + 8} y={gy(lows[0][0]) + 16} fontSize="11" fontWeight="600" style={{ fill: 'var(--ink-900)' }}>low {Math.min(...lows.map(([g]) => g))}</text>
+        <text x={x(lows[0][1]) + 8} y={gy(lows[0][0]) + 16} fontSize="11" fontWeight="600" style={{ fill: 'var(--ink-900)' }}>low {gv(Math.min(...lows.map(([g]) => g)))}</text>
       )}
       {/* active insulin */}
       <line x1={PAD.L} x2={PAD.L + pw} y1={top[1] + sub} y2={top[1] + sub} style={{ stroke: 'var(--ink-200)' }} />

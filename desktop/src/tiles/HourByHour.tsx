@@ -11,6 +11,7 @@ import { Fit } from '../ui/kit';
 import type { FaceProps } from './faces';
 import { BANDS } from '../data/ranges';
 import { leaveTile } from '../ui/expand';
+import { glucose as gv, glucoseU as gvu, unitLabel as gunit } from '@/lib/glucoseUnits';
 
 /** Fewer days than this in an hour and it says nothing. */
 export const MIN_DAYS = 5;
@@ -47,9 +48,9 @@ function Strip({ rows, big }: { rows: HourRow[]; big: boolean }) {
   return (
     <ol className={`hbh-strip${big ? ' big' : ''}`} aria-label="Median glucose by hour">
       {rows.map((r) => (
-        <li key={r.hour} className={`hbh-cell ${band(r.median)}`} title={`${hourName(r.hour)}: ${r.median == null ? `${r.days} days, not enough` : `median ${r.median} mg/dL, below ${BANDS.low} on ${r.low} of ${r.days} days, above ${BANDS.high} on ${r.high}`}`}>
-          <span className="sr-only">{hourName(r.hour)}: {r.median == null ? 'not enough days' : `${r.median} mg/dL`}</span>
-          {big && <span className="hbh-val" aria-hidden="true">{r.median ?? '—'}</span>}
+        <li key={r.hour} className={`hbh-cell ${band(r.median)}`} title={`${hourName(r.hour)}: ${r.median == null ? `${r.days} days, not enough` : `median ${gvu(r.median)}, below ${gv(BANDS.low)} on ${r.low} of ${r.days} days, above ${gv(BANDS.high)} on ${r.high}`}`}>
+          <span className="sr-only">{hourName(r.hour)}: {r.median == null ? 'not enough days' : gvu(r.median)}</span>
+          {big && <span className="hbh-val" aria-hidden="true">{gv(r.median)}</span>}
           {(big || r.hour % 3 === 0) && <span className="hbh-hour" aria-hidden="true">{hourName(r.hour)}</span>}
         </li>
       ))}
@@ -72,11 +73,11 @@ function HourChart({ rows, W, H }: { rows: HourRow[]; W: number; H: number }) {
   const area = (run: HourRow[], a: 'p10' | 'p25', b: 'p75' | 'p90') => `M${run.map((r) => `${X(r.hour).toFixed(1)} ${Y(r[b]!).toFixed(1)}`).join('L')}L${[...run].reverse().map((r) => `${X(r.hour).toFixed(1)} ${Y(r[a]!).toFixed(1)}`).join('L')}Z`;
   const line = (run: HourRow[]) => `M${run.map((r) => `${X(r.hour).toFixed(1)} ${Y(r.median!).toFixed(1)}`).join('L')}`;
   const read = rows.filter((r) => r.median != null);
-  const label = read.length ? `Glucose by hour of day: median from ${Math.min(...read.map((r) => r.median!))} to ${Math.max(...read.map((r) => r.median!))} mg/dL; middle half and 10 to 90 percent of days shaded; ${BANDS.low} to ${BANDS.high} band behind.` : 'Not enough days to draw the hours.';
+  const label = read.length ? `Glucose by hour of day: median from ${gv(Math.min(...read.map((r) => r.median!)))} to ${gvu(Math.max(...read.map((r) => r.median!)))}; middle half and 10 to 90 percent of days shaded; ${gv(BANDS.low)} to ${gv(BANDS.high)} band behind.` : 'Not enough days to draw the hours.';
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={label} style={{ display: 'block' }}>
       <rect x={pad.L} y={Y(BANDS.high)} width={pw} height={Y(BANDS.low) - Y(BANDS.high)} style={{ fill: 'var(--range-in-soft)' }} />
-      {[BANDS.low, BANDS.high].map((v) => <text key={v} x={pad.L - 6} y={Y(v) + 4} fontSize="10" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{v}</text>)}
+      {[BANDS.low, BANDS.high].map((v) => <text key={v} x={pad.L - 6} y={Y(v) + 4} fontSize="10" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{gv(v)}</text>)}
       {runs.filter((r) => r.length > 1).map((run, i) => (
         <g key={i}>
           <path d={area(run, 'p10', 'p90')} style={{ fill: 'var(--ink-300)' }} opacity="0.35" />
@@ -95,8 +96,8 @@ function summary(rows: HourRow[], pick: DayPick): string {
   const lo = read.reduce((a, r) => (r.median! < a.median! ? r : a));
   const hi = read.reduce((a, r) => (r.median! > a.median! ? r : a));
   const lowMost = read.reduce((a, r) => (r.low / r.days > a.low / a.days ? r : a));
-  const tail = lowMost.low ? ` Below ${BANDS.low} most often at ${hourName(lowMost.hour)}: ${lowMost.low} of ${lowMost.days} days.` : '';
-  return `Lowest at ${hourName(lo.hour)}, ${lo.median} mg/dL; highest at ${hourName(hi.hour)}, ${hi.median}.${tail}`;
+  const tail = lowMost.low ? ` Below ${gv(BANDS.low)} most often at ${hourName(lowMost.hour)}: ${lowMost.low} of ${lowMost.days} days.` : '';
+  return `Lowest at ${hourName(lo.hour)}, ${gvu(lo.median)}; highest at ${hourName(hi.hour)}, ${gv(hi.median)}.${tail}`;
 }
 
 export function HourByHourGlance({ go }: FaceProps) {
@@ -119,8 +120,8 @@ export function HourByHourDetail() {
   // The shape first (C2: pattern before raw rows); the table is one press away.
   const [view, setView] = useState<FocusView>('chart');
   const rows = hourRows(DAYS, HOURLY_G, pick);
-  const csv = () => downloadCsv(`loopstack-hour-by-hour-${pick}-${PERIOD.days}d.csv`, ['Hour', 'Median (mg/dL)', `Days below ${BANDS.low}`, `Days above ${BANDS.high}`, 'Days with data'],
-    rows.map((r) => [hourName(r.hour), r.median, r.low, r.high, r.days]));
+  const csv = () => downloadCsv(`loopstack-hour-by-hour-${pick}-${PERIOD.days}d.csv`, ['Hour', `Median (${gunit()})`, `Days below ${gv(BANDS.low)}`, `Days above ${gv(BANDS.high)}`, 'Days with data'],
+    rows.map((r) => [hourName(r.hour), r.median == null ? null : Number(gv(r.median)), r.low, r.high, r.days]));
   return (
     <div className="detail-grid">
       <section className="panel stack-12" aria-label="Hour by hour">
@@ -129,18 +130,18 @@ export function HourByHourDetail() {
         {view === 'chart' ? (
           <>
             <Fit className="chart-md">{({ w, h }) => <HourChart rows={rows} W={w} H={h} />}</Fit>
-            <span className="caption">Line: the median day · darker band: the middle half of days · lighter: 10–90% · {BANDS.low}–{BANDS.high} shaded</span>
+            <span className="caption">Line: the median day · darker band: the middle half of days · lighter: 10–90% · {gv(BANDS.low)}–{gv(BANDS.high)} shaded</span>
             <Strip rows={rows} big />
           </>
         ) : (
           <div className="focus-table-wrap">
             <table className="table focus-table">
               <caption className="sr-only">Each hour across {dayPickName(pick)} in the period</caption>
-              <thead><tr><th scope="col">Hour</th><th scope="col" className="num">Median, mg/dL</th><th scope="col" className="num">Below {BANDS.low}</th><th scope="col" className="num">Above {BANDS.high}</th><th scope="col" className="num">Days</th></tr></thead>
+              <thead><tr><th scope="col">Hour</th><th scope="col" className="num">Median, {gunit()}</th><th scope="col" className="num">Below {gv(BANDS.low)}</th><th scope="col" className="num">Above {gv(BANDS.high)}</th><th scope="col" className="num">Days</th></tr></thead>
               <tbody>{rows.map((r) => (
                 <tr key={r.hour}>
                   <th scope="row">{hourName(r.hour)}</th>
-                  <td className={`num strong${r.median != null && r.median < BANDS.low ? ' low' : r.median != null && r.median > BANDS.high ? ' high' : ''}`}>{r.median ?? '—'}</td>
+                  <td className={`num strong${r.median != null && r.median < BANDS.low ? ' low' : r.median != null && r.median > BANDS.high ? ' high' : ''}`}>{gv(r.median)}</td>
                   <td className="num">{r.days ? <>{Math.round((r.low / r.days) * 100)}% <span className="caption">{r.low} of {r.days}</span></> : '—'}</td>
                   <td className="num">{r.days ? <>{Math.round((r.high / r.days) * 100)}% <span className="caption">{r.high} of {r.days}</span></> : '—'}</td>
                   <td className="num">{r.days}</td>

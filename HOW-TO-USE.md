@@ -15,6 +15,8 @@ LoopStack opens on a synthetic patient so you can look around first. When you're
 
 To go back to the sample patient, choose **Show the sample patient** in the same place, or **Disconnect**.
 
+**mg/dL or mmol/L?** Open **Settings → Glucose units** and choose. It changes how every number is shown (the dashboard, favorite foods, suggestions, and the care-team review and its PDF), with one decimal in mmol/L, like 3.9 to 10.0 for 70 to 180. It only changes the display: your stored readings, your ranges and Loop are not touched. The "Ask & build" assistant still answers in mg/dL. Your ranges are entered in whichever unit you pick.
+
 ## 2. My dashboard
 
 Your home screen: tiles you can move, resize, add and remove.

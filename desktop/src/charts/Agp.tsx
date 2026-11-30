@@ -3,9 +3,10 @@
 import { AGP, PERIOD, READ } from '../data/current';
 import { hourTick } from '../data/derive';
 import { BANDS, VERY_HIGH } from '../data/ranges';
+import { glucose as gv, glucoseU as gvu, glucoseRange as gvr, glucoseAbove, glucoseBelow } from '@/lib/glucoseUnits';
 
 const PAD = { L: 34, R: 10, T: 10, B: 20 };
-const BANDS_TEXT = '70 to 180';
+const BANDS_TEXT = `${gv(70)} to ${gv(180)}`;
 
 export function AgpChart({ W, H }: { W: number; H: number }) {
   const pw = W - PAD.L - PAD.R;
@@ -20,7 +21,7 @@ export function AgpChart({ W, H }: { W: number; H: number }) {
   const lo = at(AGP.p5, (a, b) => a < b), hi = at(AGP.p95, (a, b) => a > b);
   const hourWord = (h: number) => hourTick(h % 24);
   const label = med.length
-    ? `AGP, ${PERIOD.days} days, glucose by time of day. The median runs from ${Math.min(...med)} to ${Math.max(...med)} mg/dL. The 5th percentile is lowest, ${AGP.p5[lo]} mg/dL, around ${hourWord(AGP.hours[lo])}; the 95th is highest, ${AGP.p95[hi]} mg/dL, around ${hourWord(AGP.hours[hi])}. ${BANDS_TEXT} shaded.`
+    ? `AGP, ${PERIOD.days} days, glucose by time of day. The median runs from ${gv(Math.min(...med))} to ${gvu(Math.max(...med))}. The 5th percentile is lowest, ${gvu(AGP.p5[lo])}, around ${hourWord(AGP.hours[lo])}; the 95th is highest, ${gvu(AGP.p95[hi])}, around ${hourWord(AGP.hours[hi])}. ${BANDS_TEXT} shaded.`
     : `AGP, ${PERIOD.days} days: not enough readings to draw.`;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={label} style={{ display: 'block' }}>
@@ -30,7 +31,7 @@ export function AgpChart({ W, H }: { W: number; H: number }) {
       {[70, 180].map((v) => (
         <g key={v}>
           <line x1={PAD.L} x2={PAD.L + pw} y1={Y(v)} y2={Y(v)} style={{ stroke: 'var(--brand-primary-hover)' }} strokeWidth="1.5" />
-          <text x={PAD.L - 5} y={Y(v) + 4} fontSize="11" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{v}</text>
+          <text x={PAD.L - 5} y={Y(v) + 4} fontSize="11" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{gv(v)}</text>
         </g>
       ))}
       <path d={`M${AGP.hours.map((h, i) => `${X(h).toFixed(1)} ${Y(AGP.p50[i]).toFixed(1)}`).join('L')}`} fill="none" style={{ stroke: 'var(--ink-900)' }} strokeWidth="2.5" strokeLinejoin="round" />
@@ -46,21 +47,21 @@ export type BandSet = 'mine' | 'standard';
 
 export const bands = (set: BandSet = 'standard') => {
   if (set === 'standard') return [
-    { key: 'very-high', label: 'Very high', range: `over ${VERY_HIGH}`, pct: READ.veryHighPct, fill: 'var(--range-very-high)' },
-    { key: 'high', label: 'High', range: '181–250', pct: READ.highPct, fill: 'var(--range-high)' },
-    { key: 'in', label: 'In range', range: '70–180', pct: READ.inRangePct, fill: 'var(--range-in)' },
-    { key: 'low', label: 'Low', range: '54–69', pct: READ.lowPct, fill: 'var(--range-low)' },
-    { key: 'very-low', label: 'Very low', range: 'under 54', pct: READ.veryLowPct, fill: 'var(--range-very-low)' },
+    { key: 'very-high', label: 'Very high', range: `over ${gv(VERY_HIGH)}`, pct: READ.veryHighPct, fill: 'var(--range-very-high)' },
+    { key: 'high', label: 'High', range: `${glucoseAbove(180)}–${gv(250)}`, pct: READ.highPct, fill: 'var(--range-high)' },
+    { key: 'in', label: 'In range', range: gvr(70, 180), pct: READ.inRangePct, fill: 'var(--range-in)' },
+    { key: 'low', label: 'Low', range: `${gv(54)}–${glucoseBelow(70)}`, pct: READ.lowPct, fill: 'var(--range-low)' },
+    { key: 'very-low', label: 'Very low', range: `under ${gv(54)}`, pct: READ.veryLowPct, fill: 'var(--range-very-low)' },
   ] as const;
   const m = READ.mine;
   const b = BANDS;
   // The phone's names from Profile → Targets: urgent low, low, in range.
   return [
-    { key: 'very-high', label: 'Very high', range: `over ${VERY_HIGH}`, pct: m.veryHighPct, fill: 'var(--range-very-high)' },
-    { key: 'high', label: 'High', range: `${b.high + 1}–${VERY_HIGH}`, pct: m.highPct, fill: 'var(--range-high)' },
-    { key: 'in', label: 'In range', range: `${b.low}–${b.high}`, pct: m.inRangePct, fill: 'var(--range-in)' },
-    { key: 'low', label: 'Low', range: `${b.urgentLow}–${b.low - 1}`, pct: m.lowPct, fill: 'var(--range-low)' },
-    { key: 'very-low', label: 'Urgent low', range: `under ${b.urgentLow}`, pct: m.urgentPct, fill: 'var(--range-very-low)' },
+    { key: 'very-high', label: 'Very high', range: `over ${gv(VERY_HIGH)}`, pct: m.veryHighPct, fill: 'var(--range-very-high)' },
+    { key: 'high', label: 'High', range: `${glucoseAbove(b.high)}–${gv(VERY_HIGH)}`, pct: m.highPct, fill: 'var(--range-high)' },
+    { key: 'in', label: 'In range', range: gvr(b.low, b.high), pct: m.inRangePct, fill: 'var(--range-in)' },
+    { key: 'low', label: 'Low', range: `${gv(b.urgentLow)}–${glucoseBelow(b.low)}`, pct: m.lowPct, fill: 'var(--range-low)' },
+    { key: 'very-low', label: 'Urgent low', range: `under ${gv(b.urgentLow)}`, pct: m.urgentPct, fill: 'var(--range-very-low)' },
   ] as const;
 };
 

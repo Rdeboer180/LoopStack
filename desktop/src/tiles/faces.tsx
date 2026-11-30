@@ -32,6 +32,7 @@ import { DeltaChip } from '../ui/DeltaChip';
 import { DayPicker, dayPickIndex, dayPickName, dayPickOf, downloadCsv, FocusBar, inPick, type DayPick, type FocusView } from '../ui/Focus';
 import { Chip, Fit, IBell, LoopPill, Num, Reveal, Ring, Segmented, useAnnounce } from '../ui/kit';
 import { leaveTile } from '../ui/expand';
+import { glucose as gv, glucoseU as gvu, glucoseBelow, glucoseRange as gvr, inUnit, unitDigits, unitLabel as gunit } from '@/lib/glucoseUnits';
 
 export interface FaceProps {
   route: Route;
@@ -47,8 +48,8 @@ function CgmNumber({ big = false }: { big?: boolean }) {
   const c = CGM_NOW;
   return (
     <div className={`cgm-value${big ? ' big' : ''}`}>
-      <span className="num">{c.mgdl ?? '—'}</span>
-      <span className="unit">mg/dL</span>
+      <span className="num">{c.mgdl == null ? '—' : gv(c.mgdl)}</span>
+      <span className="unit">{gunit()}</span>
       <span className="arrow" role="img" aria-label={c.trendLabel}>{c.trend}</span>
       <span className="caption age">{c.ageMin} min ago</span>
       <NowStatusLine />
@@ -84,9 +85,9 @@ function GlucoseNowGlance() {
     <div className="face current-glance">
       <div className="current-top">
         <strong className="current-reading">
-          <Num value={CGM_NOW.mgdl} />
+          <Num value={CGM_NOW.mgdl == null ? null : inUnit(CGM_NOW.mgdl)} digits={unitDigits()} />
           <span className="current-trend" role="img" aria-label={CGM_NOW.trendLabel}>{CGM_NOW.trend}</span>
-          <small>mg/dL</small>
+          <small>{gunit()}</small>
         </strong>
         <LoopPill minutes={sample ? PATIENT.loopedMinAgo : loopTime && asOf ? Math.max(0, Math.round((asOf.getTime() - loopTime.getTime()) / 60000)) : null} />
       </div>
@@ -128,8 +129,8 @@ function cgmWindowLabel(span: number): string {
   const lo = readings.reduce((a, b) => (b[1] < a[1] ? b : a));
   const below = readings.filter(([, v]) => v < BANDS.low).length;
   const pr = CGM_NOW.prediction;
-  const prText = pr.length ? ` Loop’s prediction, dashed, runs from ${Math.round(Math.min(...pr.map((p) => p[1])))} to ${Math.round(Math.max(...pr.map((p) => p[1])))} mg/dL.` : '';
-  return `Glucose, one dot per reading, over the last ${span} hours: between ${lo[1]} and ${hi[1]} mg/dL${below ? `, ${below} ${below === 1 ? 'reading' : 'readings'} under ${BANDS.low}` : ''}; now ${CGM_NOW.mgdl} mg/dL, ${CGM_NOW.trendLabel}.${prText}`;
+  const prText = pr.length ? ` Loop’s prediction, dashed, runs from ${gv(Math.min(...pr.map((p) => p[1])))} to ${gvu(Math.max(...pr.map((p) => p[1])))}.` : '';
+  return `Glucose, one dot per reading, over the last ${span} hours: between ${gv(lo[1])} and ${gvu(hi[1])}${below ? `, ${below} ${below === 1 ? 'reading' : 'readings'} under ${gv(BANDS.low)}` : ''}; now ${gvu(CGM_NOW.mgdl)}, ${CGM_NOW.trendLabel}.${prText}`;
 }
 
 function GlucoseNowDetail() {
@@ -143,13 +144,13 @@ function GlucoseNowDetail() {
         <CgmNumber big />
         <LoopLine />
         <div className="row between wrap">
-          <p className="small">{v.readings.length} readings · {lows ? `${lows} under ${BANDS.low}` : `none under ${BANDS.low}`} · {highs ? `${highs} over ${BANDS.high}` : `none over ${BANDS.high}`}</p>
+          <p className="small">{v.readings.length} readings · {lows ? `${lows} under ${gv(BANDS.low)}` : `none under ${gv(BANDS.low)}`} · {highs ? `${highs} over ${gv(BANDS.high)}` : `none over ${gv(BANDS.high)}`}</p>
           <Segmented size="sm" label="Hours shown" value={span} onChange={setSpan} items={CGM_SPANS.map((s) => ({ value: s, label: `${s}h` }))} />
         </div>
         <Fit className="chart-lg">
           {({ w, h }) => <CgmChart W={w} H={h} readings={v.readings} prediction={CGM_NOW.prediction} x0={v.x0} x1={v.x1} label={cgmWindowLabel(Number(span))} />}
         </Fit>
-        <span className="caption">Each dot is a CGM reading: red under {BANDS.low}, amber over {BANDS.high}. Dashed past Now is Loop’s prediction. Hover a dot for its time.</span>
+        <span className="caption">Each dot is a CGM reading: red under {gv(BANDS.low)}, amber over {gv(BANDS.high)}. Dashed past Now is Loop’s prediction. Hover a dot for its time.</span>
       </section>
       <aside className="panel stack-12" aria-label="About this reading">
         <h3 className="h3">Where this comes from</h3>
@@ -290,15 +291,15 @@ function dayFindingFor(d: (typeof DAY_BY_WEEKDAY)[number]): string {
   const hi = d.glucose.reduce((b, g, h) => (g > d.glucose[b] ? h : b), 0);
   const ip = d.iob.reduce((b, g, h) => (g > d.iob[b] ? h : b), 0);
   const what = d.weekday === 7 ? 'On the average day' : `On the average ${d.name}`;
-  return `${what}, glucose is lowest at ${hourName(lo)}, ${d.glucose[lo]} mg/dL, and highest at ${hourName(hi)}, ${d.glucose[hi]} mg/dL. Active insulin peaks at about ${d.iob[ip].toFixed(1)} U around ${hourName(ip)}.`;
+  return `${what}, glucose is lowest at ${hourName(lo)}, ${gvu(d.glucose[lo])}, and highest at ${hourName(hi)}, ${gvu(d.glucose[hi])}. Active insulin peaks at about ${d.iob[ip].toFixed(1)} U around ${hourName(ip)}.`;
 }
 
 function DayTrackerDetail() {
   const [day, setDay] = useState<DayPick>(dayPickOf(DAY.weekday));
   const [view, setView] = useState<FocusView>('chart');
   const selected = DAY_BY_WEEKDAY[dayPickIndex(day)] ?? null;
-  const rows = selected ? selected.glucose.map((g, h) => [hourName(h), g, selected.iob[h], selected.cob[h], selected.exercise[h] ?? 0] as const) : [];
-  const csv = () => downloadCsv(`loopstack-day-tracker-${day}-${PERIOD.days}d.csv`, ['Hour', 'Glucose median (mg/dL)', 'Active insulin (U)', 'Active carbs (g)', 'Exercise (min)'], rows);
+  const rows = selected ? selected.glucose.map((g, h) => [hourName(h), Number(gv(g)), selected.iob[h], selected.cob[h], selected.exercise[h] ?? 0] as const) : [];
+  const csv = () => downloadCsv(`loopstack-day-tracker-${day}-${PERIOD.days}d.csv`, ['Hour', `Glucose median (${gunit()})`, 'Active insulin (U)', 'Active carbs (g)', 'Exercise (min)'], rows);
   return (
     <div className="detail-grid">
       <section className="panel stack-12" aria-label="Day tracker">
@@ -316,9 +317,9 @@ function DayTrackerDetail() {
               <div className="focus-table-wrap">
                 <table className="table focus-table">
                   <caption className="sr-only">The average {dayPickName(day)} by hour: glucose, active insulin, active carbs and exercise</caption>
-                  <thead><tr><th scope="col">Hour</th><th scope="col" className="num">Glucose, mg/dL</th><th scope="col" className="num">Active insulin, U</th><th scope="col" className="num">Active carbs, g</th><th scope="col" className="num">Exercise, min</th></tr></thead>
+                  <thead><tr><th scope="col">Hour</th><th scope="col" className="num">Glucose, {gunit()}</th><th scope="col" className="num">Active insulin, U</th><th scope="col" className="num">Active carbs, g</th><th scope="col" className="num">Exercise, min</th></tr></thead>
                   <tbody>{rows.map(([hr, g, i, c, e]) => (
-                    <tr key={hr}><th scope="row">{hr}</th><td className={`num${g < BANDS.low ? ' low' : g > BANDS.high ? ' high' : ''}`}>{g}</td><td className="num">{i}</td><td className="num">{c}</td><td className="num">{e || '—'}</td></tr>
+                    <tr key={hr}><th scope="row">{hr}</th><td className={`num${g < BANDS.low ? ' low' : g > BANDS.high ? ' high' : ''}`}>{gv(g)}</td><td className="num">{i}</td><td className="num">{c}</td><td className="num">{e || '—'}</td></tr>
                   ))}</tbody>
                 </table>
               </div>
@@ -428,7 +429,7 @@ export function WhatLoopDidExplorer({ route, go, clinician = false }: { route: R
     go({ sel: col }, { replace: true });
     setDrill(false);
   };
-  const morningLabel = `${rangeLabel(a, b)}, ${part.one} by ${part.one}. Bars are delivered basal for each hour; the dotted line is the scheduled rate.${g ? ` On the right, glucose at 6am. Mornings where Loop delivered less sat lower at 6am, median ${g.lessMedian} mg/dL, than the two that ran as scheduled, ${g.about.join(' and ')} mg/dL.` : ''}${TEXT.excludedNote ? ` ${TEXT.excludedNote}.` : ''}`;
+  const morningLabel = `${rangeLabel(a, b)}, ${part.one} by ${part.one}. Bars are delivered basal for each hour; the dotted line is the scheduled rate.${g ? ` On the right, glucose at 6am. Mornings where Loop delivered less sat lower at 6am, median ${gvu(g.lessMedian ?? NaN)}, than the two that ran as scheduled, ${g.about.map((v) => gv(v)).join(' and ')} ${gunit()}.` : ''}${TEXT.excludedNote ? ` ${TEXT.excludedNote}.` : ''}`;
   return (
     <div className={`explorer${clinician ? " stacked" : ""}`}>
       <section className="panel stack-12" aria-label="Hour grid">
@@ -477,7 +478,7 @@ export function WhatLoopDidExplorer({ route, go, clinician = false }: { route: R
           <div id="drill" className="stack-12">
             <Fit className="drill-fit">{({ w }) => <MorningsChart from={a} to={b} W={w} label={morningLabel} />}</Fit>
             {g ? (
-              <p className="small ink">On the mornings Loop delivered less, 6am glucose sat lower: median {g.lessMedian} mg/dL, against {g.about.join(' and ')} on the two that ran as scheduled. An observation, not a cause.</p>
+              <p className="small ink">On the mornings Loop delivered less, 6am glucose sat lower: median {gvu(g.lessMedian ?? NaN)}, against {g.about.map((v) => gv(v)).join(' and ')} {gunit()} on the two that ran as scheduled. An observation, not a cause.</p>
             ) : (
               <p className="small">Glucose for each {part.one} at {hourName(a)} isn’t in this sample, so there’s nothing to set alongside.</p>
             )}
@@ -512,9 +513,9 @@ export function baLabel() {
   const pb = peak(LUNCH.before);
   const pa = peak(LUNCH.after);
   if (DATA.source !== 'synthetic') {
-    return `Lunch, ${LUNCH.beforeLabel.toLowerCase()} against ${LUNCH.afterLabel.toLowerCase()}, median glucose. The median peak was ${pb[1]} mg/dL at ${time(pb[0])} before and ${pa[1]} mg/dL at ${time(pa[0])} after.`;
+    return `Lunch, ${LUNCH.beforeLabel.toLowerCase()} against ${LUNCH.afterLabel.toLowerCase()}, median glucose. The median peak was ${gvu(pb[1])} at ${time(pb[0])} before and ${gvu(pa[1])} at ${time(pa[0])} after.`;
   }
-  return `Lunch, ${LUNCH.usable.days} days before and after the carb ratio change, median glucose. The median peak at ${time(pb[0])} was ${pb[1]} mg/dL before and ${pa[1]} mg/dL after, about ${pb[1] - pa[1]} mg/dL lower. Outside 12 to 4pm the two lines sit within a few mg/dL of each other.`;
+  return `Lunch, ${LUNCH.usable.days} days before and after the carb ratio change, median glucose. The median peak at ${time(pb[0])} was ${gvu(pb[1])} before and ${gvu(pa[1])} after, about ${gvu(pb[1] - pa[1])} lower. Outside 12 to 4pm the two lines sit within a few ${gunit()} of each other.`;
 }
 
 /** "lunch peaks were about 20 mg/dL lower", either direction. */
@@ -522,8 +523,8 @@ export function lunchPeakText(): string {
   const d = peak(LUNCH.before)[1] - peak(LUNCH.after)[1];
   const lead = CHANGES.some((c) => c.status === 'applied' || c.status === 'reviewed') ? 'After the change' : `In the last ${LUNCH.usable.days} days`;
   return Math.abs(d) < 5
-    ? `${lead}, lunch peaks were within ${Math.max(1, Math.abs(d))} mg/dL of before.`
-    : `${lead}, lunch peaks were about ${Math.abs(d)} mg/dL ${d > 0 ? 'lower' : 'higher'}.`;
+    ? `${lead}, lunch peaks were within ${gvu(Math.max(1, Math.abs(d)))} of before.`
+    : `${lead}, lunch peaks were about ${gvu(Math.abs(d))} ${d > 0 ? 'lower' : 'higher'}.`;
 }
 
 export function BaLegend() {
@@ -531,7 +532,7 @@ export function BaLegend() {
     <div className="row wrap caption" style={{ gap: 14 }}>
       <span className="row" style={{ gap: 6 }}><svg width="18" height="6" aria-hidden="true"><line x1="0" y1="3" x2="18" y2="3" style={{ stroke: 'var(--ink-500)' }} strokeWidth="2" strokeDasharray="4 3" /></svg>Before</span>
       <span className="row" style={{ gap: 6 }}><svg width="18" height="6" aria-hidden="true"><line x1="0" y1="3" x2="18" y2="3" style={{ stroke: 'var(--ink-900)' }} strokeWidth="2.4" /></svg>After</span>
-      <span>{rangeLabel(LUNCH.scope[0], LUNCH.scope[1])} shaded · median, mg/dL</span>
+      <span>{rangeLabel(LUNCH.scope[0], LUNCH.scope[1])} shaded · median, {gunit()}</span>
     </div>
   );
 }
@@ -566,7 +567,7 @@ function BeforeAfterDetail() {
           <span className="sample">{LUNCH.usable.days} days before · {LUNCH.usable.before} usable</span>
           <span className="sample">{LUNCH.usable.days} days after · {LUNCH.usable.after} usable</span>
         </div>
-        <p className="takeaway">{lunchPeakText().replace(/\.$/, '')}: {pb[1]} → {pa[1]} mg/dL at {time(pb[0])}, {pct((pa[1] - pb[1]) / pb[1])}.</p>
+        <p className="takeaway">{lunchPeakText().replace(/\.$/, '')}: {gv(pb[1])} → {gvu(pa[1])} at {time(pb[0])}, {pct((pa[1] - pb[1]) / pb[1])}.</p>
         <BaChart className="chart-lg" />
         <BaLegend />
       </section>
@@ -632,7 +633,7 @@ function TimeInRangeDetail() {
   const [day, setDay] = useState<DayPick>('all');
   const days = DAILY.days.filter((d) => inPick(d.label, day));
   const pctOr = (v: number | null) => (v == null ? '—' : `${Math.round(v)}%`);
-  const csv = () => downloadCsv(`loopstack-time-in-range-${PERIOD.days}d.csv`, ['Day', 'Counted', 'Mean (mg/dL)', `In range ${rangeText()} (%)`, `Below ${BANDS.low} (%)`, `Under ${BANDS.urgentLow}, urgent (%)`, `Above ${BANDS.high} (%)`, 'Readings'],
+  const csv = () => downloadCsv(`loopstack-time-in-range-${PERIOD.days}d.csv`, ['Day', 'Counted', `Mean (${gunit()})`, `In range ${rangeText()} (%)`, `Below ${gv(BANDS.low)} (%)`, `Under ${gv(BANDS.urgentLow)}, urgent (%)`, `Above ${gv(BANDS.high)} (%)`, 'Readings'],
     days.map((d) => [d.label, d.usable ? 'yes' : 'no', d.meanMgdl, d.inRangePct, d.belowPct, d.urgentPct, d.abovePct, d.readings]));
   return (
     <div className="detail-grid">
@@ -644,7 +645,7 @@ function TimeInRangeDetail() {
             <div className="focus-table-wrap">
               <table className="table focus-table">
                 <caption className="sr-only">Time in range for each day of the period</caption>
-                <thead><tr><th scope="col">Day</th><th scope="col" className="num">In range</th><th scope="col" className="num">Below {BANDS.low}</th><th scope="col" className="num">Urgent, under {BANDS.urgentLow}</th><th scope="col" className="num">Above {BANDS.high}</th><th scope="col" className="num">Mean, mg/dL</th><th scope="col" className="num">Readings</th></tr></thead>
+                <thead><tr><th scope="col">Day</th><th scope="col" className="num">In range</th><th scope="col" className="num">Below {gv(BANDS.low)}</th><th scope="col" className="num">Urgent, under {gv(BANDS.urgentLow)}</th><th scope="col" className="num">Above {gv(BANDS.high)}</th><th scope="col" className="num">Mean, {gunit()}</th><th scope="col" className="num">Readings</th></tr></thead>
                 <tbody>{[...days].reverse().map((d) => (
                   <tr key={d.day} className={d.usable ? undefined : 'muted'}>
                     <th scope="row">{d.label}{d.usable ? '' : <span className="caption"> · not counted</span>}</th>
@@ -653,7 +654,7 @@ function TimeInRangeDetail() {
                 ))}</tbody>
               </table>
             </div>
-            <p className="caption">Newest first. {days.length} {days.length === 1 ? 'day' : 'days'} ({dayPickName(day)}). Below {BANDS.low} is marked at 4% or more, urgent at 1% or more and above {BANDS.high} at 25% or more, the common goals.</p>
+            <p className="caption">Newest first. {days.length} {days.length === 1 ? 'day' : 'days'} ({dayPickName(day)}). Below {gv(BANDS.low)} is marked at 4% or more, urgent at 1% or more and above {gv(BANDS.high)} at 25% or more, the common goals.</p>
           </>
         ) : (<>
         <div className="row baseline" style={{ gap: 8 }}>
@@ -668,7 +669,7 @@ function TimeInRangeDetail() {
           <Fit className="tir-fit">{({ w, h }) => <TirBar W={w} H={h} labels={false} set="mine" />}</Fit>
           <table className="table">
             <caption className="sr-only">Time in each glucose band</caption>
-            <thead><tr><th scope="col">Band</th><th scope="col">mg/dL</th><th scope="col" className="num">You</th><th scope="col">Common goal</th></tr></thead>
+            <thead><tr><th scope="col">Band</th><th scope="col">{gunit()}</th><th scope="col" className="num">You</th><th scope="col">Common goal</th></tr></thead>
             <tbody>
               {bands('mine').map((b) => (
                 <tr key={b.key}>
@@ -687,7 +688,7 @@ function TimeInRangeDetail() {
         <h3 className="h3">About the bands</h3>
         <p className="small">{isStandard()
           ? 'The five bands from the standard glucose report, the one most clinics print.'
-          : `Your bands, from Settings → Your ranges: urgent low under ${BANDS.urgentLow}, low ${BANDS.urgentLow}–${BANDS.low - 1}, in range ${rangeText()}. Standard reports score 70–180 with urgent under 54, so these figures won’t match Clarity or a clinic report. The care-team review keeps the standard bands (${READ.inRangePct}% in 70–180).`}</p>
+          : `Your bands, from Settings → Your ranges: urgent low under ${gv(BANDS.urgentLow)}, low ${gv(BANDS.urgentLow)}–${glucoseBelow(BANDS.low)}, in range ${rangeText()}. Standard reports score ${gvr(70, 180)} with urgent under ${gv(54)}, so these figures won’t match Clarity or a clinic report. The care-team review keeps the standard bands (${READ.inRangePct}% in ${gvr(70, 180)}).`}</p>
         <p className="small">Sensor worn {READ.sensorWornPct}% of the time{READ.sensorWornPct >= 70 ? `, so the ${PERIOD.days} days have enough data to read` : `, under the 70% the standard report needs, so read these bands with care`}.</p>
         <p className="small">GMI {READ.gmiPct}% · variability (CV) {READ.cvPct}%.</p>
         <LowEvents />
@@ -736,7 +737,7 @@ function KeyNumberTiles({ compact = false }: { compact?: boolean }) {
   const has = Number.isFinite(READ.meanMgdl) && READ.meanMgdl > 0;
   const p = READ.prev;
   const items: { label: string; value: string | number; unit: string; sub: string; now: number | null; before: number | null | undefined; dUnit: string; digits?: number }[] = [
-    { label: 'Avg glucose', value: has ? Math.round(READ.meanMgdl) : '—', unit: 'mg/dL', sub: `${PERIOD.days}-day average`, now: has ? Math.round(READ.meanMgdl) : null, before: p?.meanMgdl, dUnit: ' mg/dL' },
+    { label: 'Avg glucose', value: has ? gv(READ.meanMgdl) : '—', unit: gunit(), sub: `${PERIOD.days}-day average`, now: has ? inUnit(READ.meanMgdl) : null, before: p?.meanMgdl == null ? p?.meanMgdl : inUnit(p.meanMgdl), dUnit: ` ${gunit()}`, digits: unitDigits() },
     { label: 'Est. A1C', value: has && Number.isFinite(READ.gmiPct) ? READ.gmiPct : '—', unit: '%', sub: 'GMI', now: has ? READ.gmiPct : null, before: p?.gmiPct, dUnit: ' pts', digits: 1 },
     { label: 'Variability', value: has && Number.isFinite(READ.cvPct) ? Math.round(READ.cvPct) : '—', unit: '% CV', sub: 'How much glucose swings', now: has ? Math.round(READ.cvPct) : null, before: p?.cvPct, dUnit: ' pts' },
   ];
@@ -762,7 +763,7 @@ function KeyNumbersDetail() {
   return (
     <div className="detail-grid">
       <section className="panel stack-16" aria-label="Key numbers">
-        {READ.meanMgdl > 0 && <p className="takeaway">Average {Math.round(READ.meanMgdl)} mg/dL over {PERIOD.days} days: an estimated A1C of {READ.gmiPct}% and variability of {Math.round(READ.cvPct)}%{READ.cvPct < 36 ? ', under the common 36% goal' : ', over the common 36% goal'}.</p>}
+        {READ.meanMgdl > 0 && <p className="takeaway">Average {gvu(READ.meanMgdl)} over {PERIOD.days} days: an estimated A1C of {READ.gmiPct}% and variability of {Math.round(READ.cvPct)}%{READ.cvPct < 36 ? ', under the common 36% goal' : ', over the common 36% goal'}.</p>}
         <KeyNumberTiles />
       </section>
       <aside className="panel stack-12" aria-label="About these numbers">

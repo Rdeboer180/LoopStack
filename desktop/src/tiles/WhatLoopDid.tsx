@@ -13,6 +13,7 @@ import type { FaceProps } from './faces';
 import { Reveal } from '../ui/kit';
 import './whatloopdid.css';
 import { BANDS } from '../data/ranges';
+import { glucose as gv, glucoseU as gvu } from '@/lib/glucoseUnits';
 
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WD_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -52,7 +53,7 @@ function glucoseLine(p: Pattern): string {
   if (p.glucoseMedian == null) return '';
   const t = (Object.entries(p.trends) as [keyof typeof arrow, number][]).sort((a, b) => b[1] - a[1])[0];
   const trend = t && t[1] > 0 ? `, ${t[0]} ${arrow[t[0]]} on ${t[1]} of ${p.seen}` : '';
-  return `Glucose at ${hourName(p.start)}: median ${Math.round(p.glucoseMedian)} mg/dL${trend}.`;
+  return `Glucose at ${hourName(p.start)}: median ${gvu(p.glucoseMedian)}${trend}.`;
 }
 function workoutLine(p: Pattern): string | null {
   if (!p.workouts || !RUN_TIME) return null;
@@ -188,8 +189,8 @@ function WindowChart({ p }: { p: Pattern }) {
     <svg viewBox={`0 0 ${W} 236`} role="img" aria-label={`${rangeLabel(p.window[0].hour, p.window[n - 1].hour + 1)}, median of the ${p.seen} days that showed it: glucose above, scheduled basal dotted and delivered solid below.`} className="wld-window">
       <rect x={x(si)} y="4" width={(ei - si + 1) * step} height="216" fill="var(--accent-info-soft)" />
       <rect x="40" y={gy(BANDS.high)} width={W - 50} height={gy(BANDS.low) - gy(BANDS.high)} fill="var(--range-in-soft)" />
-      <text x="34" y={gy(BANDS.high) + 4} fontSize="10" textAnchor="end" fill="var(--ink-700)">{BANDS.high}</text>
-      <text x="34" y={gy(BANDS.low) + 4} fontSize="10" textAnchor="end" fill="var(--ink-700)">{BANDS.low}</text>
+      <text x="34" y={gy(BANDS.high) + 4} fontSize="10" textAnchor="end" fill="var(--ink-700)">{gv(BANDS.high)}</text>
+      <text x="34" y={gy(BANDS.low) + 4} fontSize="10" textAnchor="end" fill="var(--ink-700)">{gv(BANDS.low)}</text>
       {band && <path d={band} fill="var(--ink-900)" fillOpacity="0.08" />}
       <path d={gl} fill="none" stroke="var(--ink-900)" strokeWidth="2" />
       <text x="40" y="128" fontSize="10" fontWeight="600" fill="var(--ink-700)">BASAL · U/hr</text>

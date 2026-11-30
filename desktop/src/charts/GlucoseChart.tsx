@@ -3,6 +3,7 @@
 import type { Pt } from '../data/current';
 import { BANDS } from '../data/ranges';
 import { hourTick } from '../data/derive';
+import { glucose as gv } from '@/lib/glucoseUnits';
 
 export interface Series {
   pts: readonly Pt[];
@@ -53,7 +54,7 @@ export function GlucoseChart({ geom, series, band = [BANDS.low, BANDS.high], sco
       {band.map((v) => (
         <g key={v}>
           <line x1={PAD.L} x2={PAD.L + pw} y1={Y(v)} y2={Y(v)} style={{ stroke: 'var(--range-in)' }} strokeWidth="1" opacity="0.6" />
-          <text x={PAD.L - 5} y={Y(v) + 4} fontSize="10" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{v}</text>
+          <text x={PAD.L - 5} y={Y(v) + 4} fontSize="10" textAnchor="end" style={{ fill: 'var(--ink-700)' }}>{gv(v)}</text>
         </g>
       ))}
       {series.map((s, i) => (

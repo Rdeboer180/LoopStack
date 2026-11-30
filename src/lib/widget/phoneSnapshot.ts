@@ -8,6 +8,7 @@ import { classifyTrend, trendArrow, trendLabel } from '@/lib/glucoseStatus';
 import { loadTargetRange } from '@/data/loopTherapyStore';
 import { realLoopTherapy, rangeAt, minutesOfDay, isfAt, carbRatioAt, basalRateAt } from '@/data/loopTherapy';
 import { buildWidgetSnapshot, type WidgetSnapshot } from './snapshot';
+import { unit } from '@/lib/glucoseUnits';
 
 
 export function phoneWidgetSnapshot(s: DataSnapshot, now = Date.now()): WidgetSnapshot {
@@ -28,6 +29,7 @@ export function phoneWidgetSnapshot(s: DataSnapshot, now = Date.now()): WidgetSn
   return buildWidgetSnapshot({
     now,
     sample: isSample(s.currentGlucose),
+    units: unit,
     band,
     glucose: cg && kind && Number.isFinite(at) ? { mgdl: cg.mgdl, trend: trendArrow[kind], trendLabel: trendLabel[kind].toLowerCase(), at } : null,
     points,

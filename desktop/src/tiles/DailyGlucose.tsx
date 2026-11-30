@@ -9,6 +9,7 @@ import { Fit } from '../ui/kit';
 import type { FaceProps } from './faces';
 import './daily.css';
 import { BANDS, rangeText } from '../data/ranges';
+import { glucose as gv, glucoseU as gvu, unitLabel as gunit } from '@/lib/glucoseUnits';
 
 function summary() {
   const counted = DAILY.days.filter((d) => d.usable && d.meanMgdl != null);
@@ -19,7 +20,7 @@ function summary() {
 }
 
 function Legend() {
-  return <span className="caption">Dot: the day’s average · bar: its middle half · line: 5–95% · dashed: {PERIOD.days}-day average · {rangeText()} mg/dL shaded</span>;
+  return <span className="caption">Dot: the day’s average · bar: its middle half · line: 5–95% · dashed: {PERIOD.days}-day average · {rangeText()} {gunit()} shaded</span>;
 }
 
 export function DailyGlucoseGlance({ h }: FaceProps) {
@@ -28,8 +29,8 @@ export function DailyGlucoseGlance({ h }: FaceProps) {
   return (
     <div className="face">
       <div className="daily-now">
-        {t && <span><span className="num">{t.meanMgdl}</span> <span className="small">mg/dL today so far</span></span>}
-        {mean != null && <span className="small">{PERIOD.days}-day average <b className="strong">{mean} mg/dL</b> · {counted.length} of {DAILY.days.length} days counted</span>}
+        {t && <span><span className="num">{gv(t.meanMgdl)}</span> <span className="small">{gunit()} today so far</span></span>}
+        {mean != null && <span className="small">{PERIOD.days}-day average <b className="strong">{gvu(mean)}</b> · {counted.length} of {DAILY.days.length} days counted</span>}
       </div>
       <Fit className="grow" minH={80}>{({ w, h: hh }) => <DailyChart days={DAILY.days} today={t} W={w} H={hh} />}</Fit>
       {h > 2 && <Legend />}
@@ -56,11 +57,11 @@ export function DailyGlucoseDetail() {
         <p className="takeaway">{ringTakeaway(DAILY.days, READ.mine.inRangePct)}</p>
         <Fit className="chart-lg">{({ w, h }) => <DailyChart days={DAILY.days} today={DAILY.today} W={w} H={h} values sel={sel} />}</Fit>
         <Legend />
-        <p className="caption">In range is {rangeText()} mg/dL, your band. The rings by day live in Time in range; the table below has every day.</p>
+        <p className="caption">In range is {rangeText()} {gunit()}, your band. The rings by day live in Time in range; the table below has every day.</p>
         <table className="daily-table">
           <caption className="sr-only">Glucose for each day: average, middle half, time in range, below and above your band, and readings</caption>
           <thead>
-            <tr><th scope="col">Day</th><th scope="col">Average</th><th scope="col">Middle half</th><th scope="col">In range</th><th scope="col">Below {BANDS.low}</th><th scope="col">Above {BANDS.high}</th><th scope="col">Readings</th></tr>
+            <tr><th scope="col">Day</th><th scope="col">Average</th><th scope="col">Middle half</th><th scope="col">In range</th><th scope="col">Below {gv(BANDS.low)}</th><th scope="col">Above {gv(BANDS.high)}</th><th scope="col">Readings</th></tr>
           </thead>
           <tbody>
             {rows.map((d, i) => {
@@ -74,8 +75,8 @@ export function DailyGlucoseDetail() {
                     <td colSpan={6} className="muted">Not counted{d.day === NOT_COUNTED && NOT_COUNTED_CAUSE ? `: ${NOT_COUNTED_CAUSE.toLowerCase()}` : ''} · {d.readings} readings</td>
                   ) : (
                     <>
-                      <td>{d.meanMgdl} mg/dL</td>
-                      <td>{d.p25}–{d.p75}</td>
+                      <td>{gvu(d.meanMgdl)}</td>
+                      <td>{gv(d.p25)}–{gv(d.p75)}</td>
                       <td>{d.inRangePct}%</td>
                       <td>{d.belowPct}%</td>
                       <td>{d.abovePct}%</td>
@@ -96,7 +97,7 @@ export function DailyGlucoseDetail() {
       <aside className="panel stack-12" aria-label="About daily glucose">
         <h3 className="h3">Day after day</h3>
         {mean != null && hi && lo ? (
-          <p className="small">Across {counted.length} counted days the average was {mean} mg/dL. The highest daily average was {hi.meanMgdl} mg/dL on {hi.label}; the lowest, {lo.meanMgdl} mg/dL on {lo.label}.</p>
+          <p className="small">Across {counted.length} counted days the average was {gvu(mean)}. The highest daily average was {gvu(hi.meanMgdl)} on {hi.label}; the lowest, {gvu(lo.meanMgdl)} on {lo.label}.</p>
         ) : <p className="small">Not enough readings yet to compare days.</p>}
         <p className="small">The day tracker shows one weekday hour by hour. This shows each day as a whole, in order, so a run of higher or lower days stands out.</p>
         <p className="caption">What happened, not why. A day needs at least 2 hours of readings to show numbers.</p>

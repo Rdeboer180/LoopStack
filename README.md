@@ -29,7 +29,7 @@ You need a Mac with Apple silicon (M1 or later) and a Nightscout site that your 
 
 Then read **[How to use LoopStack](HOW-TO-USE.md)**, or follow the step-by-step **[Getting started guide (PDF)](docs/LoopStack-Getting-Started.pdf)** with checkboxes to tick off as you go.
 
-**Good to know:** glucose shows in mg/dL only for now ([mmol/L is requested](../../issues/1)). The widget and the iPhone app aren't part of the download yet; see below.
+**Good to know:** glucose shows in mg/dL or mmol/L, your choice, under **Settings → Glucose units** (builds from the latest source; if you don't see it, your download is older). The widget and the iPhone app aren't part of the download yet; see below.
 
 **Rather have an AI assistant set it up?** Paste the prompt in **[SETUP-WITH-AI.md](SETUP-WITH-AI.md)** into Claude Code or another coding assistant. It builds the app, checks it, and walks you through connecting your data.
 
