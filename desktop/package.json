@@ -46,7 +46,11 @@
     "dmg": {
       "artifactName": "LoopStack-${version}.dmg",
       "title": "LoopStack ${version}"
-    }
+    },
+    "asarUnpack": [
+      "electron/mcp-server.mjs"
+    ],
+    "afterPack": "scripts/embed-widget.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0"

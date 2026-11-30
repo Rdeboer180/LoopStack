@@ -94,6 +94,10 @@
      very-low <54, low 54–70, in-range 70–180, high 180–250, very-high >250. */
   --range-very-low: #C0392B;
   --range-very-high: #E07B1F;
+  /* Text-safe range words ("Below 65", "Above 180"): AA on --surface-0 and --surface-1. The word
+     carries the meaning; the colour only reinforces it (COL-5). */
+  --range-low-ink: #C0392B;
+  --range-high-ink: #8A5A00;
 
   /* Absorption graph series — carbs (green) + insulin (orange) overlay. */
   --graph-carb: #48A848;
@@ -171,11 +175,20 @@
   /* Elevation — whisper only */
   --shadow-card: 0 2px 12px rgba(13, 20, 26, 0.04);
   --shadow-floating: 0 6px 18px rgba(92, 194, 92, 0.35);
+  --shadow-tile: 0 1px 2px rgba(13, 20, 26, 0.04), 0 10px 28px rgba(13, 20, 26, 0.06); /* desktop dashboard tiles */
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 120ms;
   --dur-screen: 280ms;
+  /* Motion map (board call, Nov 25): two curves and four durations. --ease-out is the curve the
+     desktop already runs on; --ease stays as it is for the phone screens that use it. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0, 1); /* anything arriving */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* anything leaving */
+  --dur-disclose: 240ms; /* something opens in place */
+  --dur-close: 180ms; /* and closes */
+  --dur-expand: 560ms; /* a tile becomes its detail */
+  --dur-back: 440ms; /* and Back */
 
   /* Layout */
   --app-max-width: 440px;
@@ -202,6 +215,9 @@
   --accent-info: #91B8E8;
   --accent-info-hover: #B3D1F4;
   --accent-info-ink: #A9CBF4;
+  --range-low-ink: #FF8A80;
+  --range-high-ink: #F0B429;
+  --shadow-tile: none;
   --accent-info-soft: #203448;
   --glass-neutral-fill: rgba(27, 34, 41, 0.92);
   --glass-neutral-solid: #1B2229;

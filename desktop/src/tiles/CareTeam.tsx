@@ -11,6 +11,7 @@ import type { Go } from '../nav';
 import { useStore } from '../state';
 import { Segmented, useAnnounce } from '../ui/kit';
 import { Thread } from './faces';
+import { leaveTile } from '../ui/expand';
 
 type Mode = 'contact' | 'notes';
 const MODES: { value: Mode; label: string }[] = [{ value: 'contact', label: 'Contact care team' }, { value: 'notes', label: 'Notes for care team' }];
@@ -40,8 +41,8 @@ export function CareThreadGlance({ h, go }: { h: number; go: Go }) {
           <div className="row wrap care-actions">
             {contact
               ? <MailLink className="text-btn" href={mailto(contact.email, subject('A message'), '')}>{`Email ${contact.email}`}</MailLink>
-              : <button type="button" className="text-btn" onClick={() => go({ tile: 'care-thread' })}>Add their email</button>}
-            <button type="button" className="text-btn" onClick={() => go({ tile: 'care-thread' })}>Open the thread</button>
+              : <button type="button" className="text-btn" onClick={(e) => leaveTile(e.currentTarget, () => go({ tile: 'care-thread' }))}>Add their email</button>}
+            <button type="button" className="text-btn" onClick={(e) => leaveTile(e.currentTarget, () => go({ tile: 'care-thread' }))}>Open the thread</button>
           </div>
         </>
       ) : (
@@ -51,7 +52,7 @@ export function CareThreadGlance({ h, go }: { h: number; go: Go }) {
               ? <ul className="care-notes compact">{notes.slice(-(h > 2 ? 4 : 2)).reverse().map((n) => <li key={n.id}><span className="caption">{n.date}</span> <span className="small">{n.text}</span></li>)}</ul>
               : <p className="small">Nothing noted yet. Jot down what you want to bring up at the next visit.</p>}
           </div>
-          <button type="button" className="text-btn" onClick={() => { openCareNotes(); go({ tile: 'care-thread' }); }}>{notes.length ? 'Open your notes' : 'Add a note'}</button>
+          <button type="button" className="text-btn" onClick={(e) => { openCareNotes(); leaveTile(e.currentTarget, () => go({ tile: 'care-thread' })); }}>{notes.length ? 'Open your notes' : 'Add a note'}</button>
         </>
       )}
     </div>

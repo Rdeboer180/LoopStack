@@ -1,5 +1,6 @@
 // The patient's Changes and Settings pages. Settings is where Nightscout connects.
 import type { Go } from '../nav';
+import { AiConnection } from './AiConnection';
 import { isAppearance, type Appearance } from '../layout/saved';
 import { openSetup, progressWords, STEP_IDS, STEP_TITLE, useSetup } from '../data/setup';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -42,7 +43,7 @@ export function Settings({ go, layout, onReset, appearance, onAppearance }: { go
     <div className="page-cols">
       <SetupChecklist go={go} />
       <section className="panel stack-12" aria-labelledby="set-h">
-        <h2 id="set-h" className="title">You and this Mac</h2>
+        <h2 id="set-h" className="h3">You and this Mac</h2>
         <dl className="facts">
           <div><dt>Person</dt><dd>{PATIENT.name}{DATA.source === 'synthetic' ? ', synthetic' : ''}</dd></div>
           <div><dt>System</dt><dd>{PATIENT.setup}</dd></div>
@@ -63,6 +64,7 @@ export function Settings({ go, layout, onReset, appearance, onAppearance }: { go
       <YourRanges />
       <YourLoopSettings />
       <MacNotifications />
+      <AiConnection />
       <Basics />
       <LearnedAboutYou />
       <DataSource />
@@ -224,6 +226,9 @@ function runWords(s: LoopBuildStatus): string {
   if (r.status !== 'completed') return `Building now, started ${fmtWhen(r.createdAt)}`;
   if (r.conclusion === 'success') return `Built ${fmtWhen(r.createdAt)} and sent to TestFlight`;
   if (r.conclusion === 'cancelled') return `Checked ${fmtWhen(r.createdAt)}: nothing new to build`;
+  const f = r.failure;
+  if (f?.message) return `The build on ${fmtWhen(r.createdAt)} didn’t finish. GitHub said: ${f.message}`;
+  if (f?.step) return `The build on ${fmtWhen(r.createdAt)} didn’t finish. It stopped at “${f.step}”.`;
   return `The build on ${fmtWhen(r.createdAt)} didn’t finish (${r.conclusion})`;
 }
 
@@ -404,7 +409,7 @@ export function AiConnector() {
   };
   return (
     <section className="panel stack-12" aria-labelledby="ai-h">
-      <h2 id="ai-h" className="h3">AI connector</h2>
+      <h2 id="ai-h" className="h3">Anthropic API key · for Build</h2>
       {cfg?.connected ? (
         <>
           <div className="ns-status small" role="status"><span className="ns-dot on" aria-hidden="true" /><span>Your Anthropic key is saved · {cfg.model}</span></div>
@@ -419,7 +424,7 @@ export function AiConnector() {
         </form>
       )}
       {error && <p className="caption error" role="alert">{error}</p>}
-      <p className="caption">Used for Ask & build, billed to your Anthropic account (Claude Opus 5.5). Nothing is sent until you ask: a question sends a summary of your dashboard’s numbers, shown first; a feature request sends your description and the Loop files it needs. The key is saved on this Mac, locked with the Mac’s keychain. Checking the key sends none of your health data.</p>
+      <p className="caption">Used only to draft features in Build, billed to your Anthropic account (Claude Opus 5.5). Nothing is sent until you ask: a feature request sends your description and the Loop files it needs. To ask about your numbers, use AI connection above instead. The key is saved on this Mac, locked with the Mac’s keychain. Checking the key sends none of your health data.</p>
     </section>
   );
 }

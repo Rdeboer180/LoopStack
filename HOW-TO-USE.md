@@ -32,6 +32,7 @@ Tiles worth knowing:
 | Day tracker | Glucose, insulin, carbs and exercise hour by hour for a chosen weekday |
 | What Loop did | Insulin delivered against scheduled, 14 days by 24 hours, as patterns in plain words |
 | Favorite foods | Your repeat meals as cards. See below |
+| Site day | Time in range on day 1, 2, 3 of your pump site across your recent site changes. "Not enough yet" until it has at least 4 sites; it describes what happened, not why |
 | Care team | Your thread with your care team, and your notes for the next visit |
 
 ### Favorite foods
@@ -95,4 +96,5 @@ You'll then see how many days your build has left on TestFlight, the community c
 
 - **"LoopStack can't be opened"**: see step 2 in the [README](README.md#get-started).
 - **Nothing loads after connecting Nightscout**: check the address opens in your browser, and that the token has the `readable` role.
-- **Still stuck?** [Open an issue](../../issues). Leave out your Nightscout address, tokens and health data.
+- **Still stuck?** [Report a bug](../../issues/new?template=bug_report.yml). If you built from source, run `npm run doctor` and paste what it prints. Leave out your Nightscout address, tokens and health data.
+- There's also a step-by-step [Getting started guide (PDF)](docs/LoopStack-Getting-Started.pdf).

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Getting started guide (PDF)
+    url: https://github.com/Rdeboer180/LoopStack/blob/main/docs/LoopStack-Getting-Started.pdf
+    about: Step-by-step setup, with the fixes for the most common problems

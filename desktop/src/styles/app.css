@@ -51,6 +51,7 @@ svg text { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
 .stack-8 { display: flex; flex-direction: column; gap: var(--space-2); }
 .stack-12 { display: flex; flex-direction: column; gap: var(--space-3); }
 .stack-16 { display: flex; flex-direction: column; gap: var(--space-4); }
+:is(.stack-4, .stack-8, .stack-12, .stack-16) > .segmented { align-self: flex-start; }
 .grow { flex: 1 1 auto; min-height: 0; }
 .clip { overflow: hidden; }
 .status-line { display: inline-flex; align-items: center; gap: 6px; }
@@ -512,14 +513,17 @@ textarea {
 .tabs-row { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--ink-200); }
 .tabs-row [role='tab'] { min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--ink-700); border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .tabs-row [role='tab'][aria-selected='true'] { color: var(--ink-900); font-weight: 600; border-bottom-color: var(--ink-900); }
+.tabs-row [role='tab']:hover:not([aria-selected='true']) { color: var(--ink-900); border-bottom-color: var(--ink-300); }
 .read-time { margin-left: auto; }
 .review-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-5); align-items: start; }
 .rail { display: flex; flex-direction: column; gap: var(--space-4); position: sticky; top: 0; }
 
 .read { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: var(--space-3); }
-.read li { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 14px; background: var(--surface-1); }
+.read li { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 14px; background: var(--surface-1); container-type: inline-size; }
 .read li.context { background: transparent; border: 1px dashed var(--ink-300); }
 .read-num { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; }
+/* A paired value ("0.4 · 1.7%", "6.8% · 34%") never breaks across lines; in a narrow card it steps down a size instead. */
+.read li .read-num { white-space: nowrap; font-size: min(26px, 14.5cqi); }
 .agp-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: var(--space-5); margin-top: var(--space-3); height: 280px; }
 .agp-fit { height: 100%; }
 .tir-col { display: flex; gap: 12px; height: 100%; }
@@ -534,7 +538,7 @@ textarea {
 .option.on { border-color: var(--ink-900); box-shadow: inset 0 0 0 1px var(--ink-900); }
 .option input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ink-900); flex: none; }
 .decide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.decide-btn { min-height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--ink-900); background: var(--surface-0); font-size: 14px; font-weight: 600; }
+.decide-btn { min-height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--ink-900); background: var(--surface-0); font-size: var(--text-small); font-weight: 600; }
 .decide-btn:hover { background: var(--surface-1); }
 .error { color: var(--ink-900); font-weight: 600; }
 .never { padding-top: var(--space-2); border-top: 1px solid var(--ink-200); }
@@ -590,14 +594,13 @@ textarea {
 .explorer.stacked .side { position: static; }
 
 /* ------------------------------------------------------------ data source */
-.boot-note { margin: 0; padding: 48px; font-size: 15px; line-height: 20px; color: var(--ink-700); }
 .ns-form { display: grid; gap: var(--space-3); max-width: 520px; }
 .ns-form label { display: grid; gap: 4px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-900); }
 .ns-form input {
   font: inherit; font-weight: 400; font-size: 14px; line-height: 20px; padding: 8px 10px;
   border: 1px solid var(--ink-200); border-radius: 8px; background: var(--surface-0); color: var(--ink-900);
 }
-.ns-form input:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 1px; }
+.ns-form input:focus-visible { outline: 2px solid var(--glass-focus-ring); outline-offset: 1px; }
 .ns-status { display: flex; align-items: center; gap: 8px; }
 .ns-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-300); flex: none; }
 .ns-dot.on { background: var(--brand-primary); }
@@ -626,7 +629,7 @@ textarea {
 }
 .lib-card:hover { border-color: var(--ink-400); }
 .lib-card[aria-pressed='true'] { border-color: var(--brand-primary); box-shadow: 0 0 0 1px var(--brand-primary); }
-.lib-card:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+
 .flag.dose { background: var(--range-high-soft); color: var(--ink-900); }
 .flag.on { background: var(--brand-primary-soft); color: var(--ink-900); }
 .lib-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -654,14 +657,14 @@ textarea {
 .mine-row.picked { border-color: var(--brand-primary); box-shadow: 0 0 0 1px var(--brand-primary); }
 .mine-main { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: var(--space-3); text-align: left; font: inherit; color: var(--ink-900); background: none; border: 0; border-radius: var(--radius-card); padding: var(--space-3); cursor: pointer; }
 .mine-main.static { cursor: default; }
-.mine-main:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+
 .mine-state { flex: none; }
 .switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: var(--radius-pill); border: 1px solid var(--ink-400); background: var(--surface-1); cursor: pointer; padding: 0; }
 .switch::before { content: ''; position: absolute; inset: -9px -2px; }
 .switch-knob { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-0); box-shadow: var(--shadow-card); transition: transform 160ms ease; }
 .switch.on { background: var(--brand-primary); border-color: var(--brand-primary); }
 .switch.on .switch-knob { transform: translateX(18px); }
-.switch:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+.switch:hover:not(:disabled) { border-color: var(--ink-500); }
 .switch:disabled { cursor: not-allowed; opacity: 0.55; }
 @media (prefers-reduced-motion: reduce) { .switch-knob { transition: none; } }
 
@@ -671,7 +674,7 @@ textarea {
 
 /* ------------------------------------------------------------ ask & build */
 .ai-input { width: 100%; font: inherit; font-size: 14px; line-height: 20px; padding: 10px 12px; border: 1px solid var(--ink-200); border-radius: var(--radius-input); background: var(--surface-0); color: var(--ink-900); resize: vertical; }
-.ai-input:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 1px; }
+.ai-input:focus-visible { outline: 2px solid var(--glass-focus-ring); outline-offset: 1px; }
 .ai-log { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
 .ai-log > li { border-top: 1px solid var(--ink-200); padding-top: var(--space-3); }
 .ai-answer p { margin: 0 0 8px; color: var(--ink-900); }
@@ -761,6 +764,7 @@ a.cta { text-decoration: none; color: var(--ink-900); align-self: flex-start; }
 .track-btn { min-height: 44px; padding: 0 16px 0 12px; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 600; color: var(--ink-900); display: inline-flex; align-items: center; gap: 6px; }
 .track-btn svg { color: var(--brand-primary-hover); }
 .track-btn.on { padding: 0 16px; border-color: var(--glass-green-border); }
+@media (hover: hover) { .track-btn:hover:not(:disabled) { background: var(--glass-highlight), var(--glass-green-fill); border-color: var(--glass-green-border); } .toggle-btn:hover:not(:disabled):not([aria-pressed='true']):not(.on) { background: var(--surface-1); border-color: var(--ink-300); } }
 .track-btn:disabled, .sugg-actions .cta:disabled, .ready-bar .cta:disabled { opacity: 0.55; cursor: not-allowed; }
 .expand-btn { min-width: 44px; min-height: 44px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; color: var(--ink-700); }
 .expand-btn:hover { background: var(--surface-1); }
@@ -874,7 +878,7 @@ a.quiet-btn { text-decoration: none; color: var(--ink-900); }
 .focus-table-wrap { overflow-x: auto; }
 .focus-table td.low { color: var(--range-low-ink, var(--range-low)); font-weight: 600; }
 .focus-table td.high { color: var(--range-high-ink, var(--ink-900)); font-weight: 600; }
-.focus-table tr.muted th, .focus-table tr.muted td { color: var(--ink-500); }
+.focus-table tr.muted th, .focus-table tr.muted td { color: var(--ink-700); } /* --ink-500 fails 4.5:1 at 13px (COL-4) */
 
 /* Hour by hour: 24 cells shaded by where each hour's median sat (in range calm, low and high marked). */
 .hbh-strip { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; flex: 1; min-height: 40px; }
@@ -891,8 +895,8 @@ a.quiet-btn { text-decoration: none; color: var(--ink-900); }
 
 /* Calm surface (reference pass, Nov 22): tiles float on a slightly deeper canvas with a soft shadow
    instead of a border. Dark mode keeps a hairline, since shadows don't read on dark ground. */
-:root { --canvas: var(--surface-2); --shadow-tile: 0 1px 2px rgba(13, 20, 26, 0.04), 0 10px 28px rgba(13, 20, 26, 0.06); }
-:root[data-theme='dark'] { --canvas: var(--surface-1); --shadow-tile: none; }
+:root { --canvas: var(--surface-2); } /* --shadow-tile lives in tokens.css (COL-1) */
+:root[data-theme='dark'] { --canvas: var(--surface-1); }
 .main-col { background: var(--canvas); }
 .tile { border-color: transparent; box-shadow: var(--shadow-tile); }
 :root[data-theme='dark'] .tile { border-color: var(--ink-200); }
@@ -1017,7 +1021,8 @@ a.quiet-btn { text-decoration: none; color: var(--ink-900); }
    Transform and opacity only. Exits run faster than entrances. */
 html.ls-vt .sidebar { view-transition-name: ls-nav; }
 html.ls-vt .topbar { view-transition-name: ls-top; }
-html.ls-vt .detail-page .detail-grid > :first-child { view-transition-name: ls-hero; }
+/* A detail opened "into" a named panel (expand.ts ExpandOpts.into) names that panel itself. */
+html.ls-vt:not(.ls-vt-into) .detail-page .detail-grid > :first-child { view-transition-name: ls-hero; }
 ::view-transition-group(ls-nav), ::view-transition-group(ls-top) { animation: none; }
 /* Opening: a touch slower (560ms) so the eye can follow the tile into the panel. The two pictures
    overlap their fades (plus-lighter) over a solid card, so the growing box never goes see-through
@@ -1035,6 +1040,19 @@ html.ls-vt-back::view-transition-old(ls-hero) { animation: ls-fade-out 240ms eas
 html.ls-vt-back::view-transition-new(ls-hero) { animation: ls-fade-in 260ms ease-out 40ms both; }
 html.ls-vt-back::view-transition-old(root) { animation: ls-recede 240ms cubic-bezier(0.4, 0, 1, 1) both; }
 html.ls-vt-back::view-transition-new(root) { animation: ls-arrive 320ms cubic-bezier(0.2, 0.8, 0, 1) 100ms both; }
+/* Back, finessed (Nov 25, same timings): the panel's picture sits on top and fades off the tile as it
+   shrinks into it. With plus-lighter the two white cards summed to white, so Back read as a blank box
+   with one number on it. */
+html.ls-vt-back::view-transition-old(ls-hero) { z-index: 1; mix-blend-mode: normal; }
+html.ls-vt-back::view-transition-new(ls-hero) { mix-blend-mode: normal; }
+/* The page title changes on its own: the old one leaves quickly, the new one rises 4px into place,
+   instead of the two titles sitting on top of each other while the panel moves. */
+html.ls-vt .top-title { view-transition-name: ls-title; }
+::view-transition-group(ls-title) { animation: none; }
+::view-transition-old(ls-title), ::view-transition-new(ls-title) { width: auto; height: 100%; }
+::view-transition-old(ls-title) { animation: ls-fade-out var(--dur-fast) var(--ease-in) both; }
+::view-transition-new(ls-title) { animation: ls-title-in var(--dur-disclose) var(--ease-out) 80ms both; }
+@keyframes ls-title-in { from { opacity: 0; transform: translateY(4px); } }
 /* Fuzzy load, opening only (board consensus, Nov 24: "ghost of the real shape"). The tile's own
    picture stretches with the panel instead of sitting cropped in its corner, blurs at mid-flight
    (10px at 40%) so the stretch never reads as data, and hands over as the detail focuses in
@@ -1089,10 +1107,21 @@ html.ls-reveal .detail-page .detail-grid [style*='background'] { transition: fil
 }
 /* The headline number travels on its own and stays sharp: same digits, tile to panel. */
 ::view-transition-group(ls-num) { animation-duration: 560ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0, 1); }
-::view-transition-old(ls-num), ::view-transition-new(ls-num) { height: 100%; width: 100%; object-fit: fill; }
+/* Each picture keeps its own shape, scaled by height from the left edge, so the digits overlap as they
+   cross-fade (stretched to one box, a tile's "74%" and the panel's "74%" doubled up). */
+::view-transition-old(ls-num), ::view-transition-new(ls-num) { height: 100%; width: auto; object-fit: fill; }
 ::view-transition-old(ls-num) { animation: ls-fade-out 260ms ease-in 120ms both; }
 ::view-transition-new(ls-num) { animation: ls-fade-in 260ms ease-out 120ms both; }
 html.ls-vt-back::view-transition-group(ls-num) { animation-duration: 440ms; }
+/* Carried pieces (expand.ts ExpandOpts.carry, Nov 26): a chart or a title that travels crisp on its own,
+   on the number's timing. A chart stretches with its box, so its axes meet at both ends; words scale by
+   height from the left, so they never stretch. */
+::view-transition-group(*.ls-carry) { animation-duration: 560ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0, 1); }
+html.ls-vt-back::view-transition-group(*.ls-carry) { animation-duration: 440ms; }
+::view-transition-old(*.ls-carry), ::view-transition-new(*.ls-carry) { width: 100%; height: 100%; object-fit: fill; }
+::view-transition-old(*.ls-carry-text), ::view-transition-new(*.ls-carry-text) { width: auto; }
+::view-transition-old(*.ls-carry) { animation: ls-fade-out 260ms ease-in 120ms both; }
+::view-transition-new(*.ls-carry) { animation: ls-fade-in 260ms ease-out 120ms both; }
 @keyframes ls-fade-out { to { opacity: 0; } }
 @keyframes ls-fade-in { from { opacity: 0; } }
 @keyframes ls-recede { to { opacity: 0; transform: scale(0.985); } }
@@ -1113,8 +1142,139 @@ html.ls-vt-back::view-transition-group(ls-num) { animation-duration: 440ms; }
 .takeaway { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink-900); }
 /* Method text one press away, so the reading isn't a wall (details pass, Nov 24). */
 details.method summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; }
-details.method summary:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; border-radius: 4px; }
+details.method summary:focus-visible { border-radius: 4px; }
 details.method > p { margin: var(--space-2) 0 0; }
 /* A change against the period before: arrow, amount and what it's against, in words. */
 .delta-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--surface-1); border: 1px solid var(--ink-200); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-900); white-space: nowrap; }
 .delta-chip .caption { font-weight: 500; }
+
+/* Settings → AI connection (views/AiConnection.tsx): grouped rows like the system's settings lists. */
+.ai-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ink-200); border-radius: var(--radius-card); background: var(--surface-0); }
+.ai-rows > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-4); flex-wrap: wrap; }
+.ai-rows > li + li { border-top: 1px solid var(--ink-200); }
+.ai-rows > li.ai-disclosure { display: block; }
+.ai-rows details > summary, .ai-advanced > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.ai-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 600; background: var(--surface-1); color: var(--ink-700); }
+.ai-chip.on { background: var(--range-in-soft); color: var(--ink-900); }
+.ai-chip.warn { background: var(--accent-info-soft); color: var(--accent-info-ink); }
+.ai-code { margin: 0; padding: var(--space-3); border-radius: var(--radius-input); background: var(--surface-1); font-size: 12px; line-height: 18px; white-space: pre-wrap; word-break: break-all; }
+.ai-advanced { border-top: 1px solid var(--ink-200); padding-top: var(--space-2); }
+.ai-rows > li > .stack-4 { flex: 1 1 0; min-width: 0; }
+.ai-rows > li > .switch { flex: none; }
+
+/* ------------------------------------------------------------ button feedback (Nov 25)
+   Every button style answers the pointer: a hover that says "this is clickable",
+   a press that gives a little under the finger, and disabled that doesn't pretend.
+   Colour, border and shadow only on hover; a 0.97 press on pills (transform, so
+   nothing reflows). Hover is held back on touch, and reduced motion keeps the
+   colour change without the press. */
+:is(.cta, .quiet-btn, .solid-btn, .decide-btn, .back-btn, .tile-select, .icon-btn, .text-btn, .lib-row, .segmented button, .nav-item, .copy-btn, .toggle-btn, .track-btn) {
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out, transform 120ms cubic-bezier(0.2, 0.8, 0, 1);
+}
+:is(.cta, .quiet-btn, .solid-btn, .decide-btn, .back-btn, .tile-select, .icon-btn, .text-btn, .lib-row, .segmented button, .copy-btn):disabled { cursor: not-allowed; opacity: 0.5; }
+@media (hover: hover) {
+  .quiet-btn:hover:not(:disabled), .decide-btn:hover:not(:disabled), .copy-btn:hover:not(:disabled) { background: var(--surface-1); }
+  .back-btn:hover:not(:disabled) { background: var(--surface-1); border-color: var(--ink-300); }
+  .solid-btn:hover:not(:disabled) { background: var(--glass-green-fill-pressed); }
+  .cta.glass-green:hover:not(:disabled) { background: var(--glass-highlight), var(--glass-green-fill-pressed); box-shadow: var(--glass-shadow), 0 0 0 3px var(--glass-green-fill); }
+  .text-btn:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .lib-row:hover:not(:disabled):not(.static) { border-color: var(--ink-300); background: var(--surface-1); }
+  .segmented button:hover:not(:disabled):not([aria-pressed='true']) { background: var(--surface-1); color: var(--ink-900); }
+}
+:is(.cta, .quiet-btn, .solid-btn, .decide-btn, .back-btn, .tile-select, .lib-row, .segmented button, .copy-btn):active:not(:disabled) { transform: scale(0.97); }
+:is(.icon-btn):active:not(:disabled) { transform: scale(0.92); background: var(--surface-2, var(--surface-1)); }
+.text-btn:active:not(:disabled) { opacity: 0.7; }
+.quiet-btn:active:not(:disabled), .decide-btn:active:not(:disabled), .copy-btn:active:not(:disabled) { background: var(--ink-200); }
+@media (prefers-reduced-motion: reduce) {
+  :is(.cta, .quiet-btn, .solid-btn, .decide-btn, .back-btn, .tile-select, .icon-btn, .lib-row, .segmented button, .copy-btn):active { transform: none; }
+}
+
+/* Copy: the label turns into "Copied" with a check for a moment, so the click is never a guess. */
+.copy-btn { min-height: 44px; padding: 0 18px; border-radius: var(--radius-pill); border: 1px solid var(--ink-900); background: var(--surface-0); color: var(--ink-900); font-size: var(--text-small); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; align-self: flex-start; white-space: nowrap; }
+.copy-btn.done { border-color: var(--glass-green-border); background: var(--range-in-soft); }
+.copy-btn .copy-icon { flex: none; animation: copy-pop 220ms cubic-bezier(0.2, 0.8, 0, 1); }
+@keyframes copy-pop { from { transform: scale(0.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .copy-btn .copy-icon { animation: none; } }
+/* The confirmation shows even while the pointer is still on the button. */
+.copy-btn.done, .copy-btn.done:hover:not(:disabled) { border-color: var(--glass-green-border); background: var(--range-in-soft); }
+
+/* ------------------------------------------------------------ launch loader (Nov 25)
+   While the launch read runs: the sidebar with the brand, and the mark typing in the main area
+   (ui/LaunchLoader.tsx). When the read lands the emblem forms, the loader lifts (320ms, house
+   ease-out), and the dashboard rises in, tiles 40ms apart. Reduced motion: no lift, no rise. */
+.launch .sidebar { gap: 0; }
+.launch-main { align-items: center; justify-content: center; background: var(--canvas); -webkit-app-region: drag; }
+.launch-loader {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-top: -48px;
+  transition: opacity 320ms cubic-bezier(0.2, 0.8, 0, 1), transform 320ms cubic-bezier(0.2, 0.8, 0, 1);
+}
+.launch-loader.lifting { opacity: 0; transform: translateY(-6px) scale(0.96); }
+.launch-status { margin: 0; font-size: 15px; line-height: 20px; color: var(--ink-700); }
+@keyframes ls-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ls-fade { from { opacity: 0; } to { opacity: 1; } }
+.ls-arrive #main :is(.glance, [data-tile]) { animation: ls-rise 440ms cubic-bezier(0.2, 0.8, 0, 1) both; }
+.ls-arrive #main [data-tile]:nth-child(2) { animation-delay: 40ms; }
+.ls-arrive #main [data-tile]:nth-child(3) { animation-delay: 80ms; }
+.ls-arrive #main [data-tile]:nth-child(4) { animation-delay: 120ms; }
+.ls-arrive #main [data-tile]:nth-child(5) { animation-delay: 160ms; }
+.ls-arrive #main [data-tile]:nth-child(n + 6) { animation-delay: 200ms; }
+.ls-arrive .sidebar nav, .ls-arrive .topbar { animation: ls-fade 320ms cubic-bezier(0.2, 0.8, 0, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .launch-loader { transition: none; }
+  .launch-loader.lifting { transform: none; }
+  .ls-arrive #main :is(.glance, [data-tile]), .ls-arrive .sidebar nav, .ls-arrive .topbar { animation: none; }
+}
+
+/* ------------------------------------------------------------ open in place, and menus (motion map, Nov 25)
+   Board call: anything clicked inside a tile either opens in place or leaves by the Details morph.
+   Opening in place grows over --dur-disclose on --ease-out, its blocks fade up 4px 20ms apart, and it
+   closes over --dur-close on --ease-in (ui/kit.tsx Reveal). Native <details> do the same. */
+.stack-4 > .reveal { --reveal-gap: var(--space-1); }
+.stack-8 > .reveal { --reveal-gap: var(--space-2); }
+.stack-12 > .reveal { --reveal-gap: var(--space-3); }
+.stack-16 > .reveal { --reveal-gap: var(--space-4); }
+.reveal {
+  display: grid; grid-template-rows: 0fr; margin-top: calc(-1 * var(--reveal-gap, 0px));
+  transition: grid-template-rows var(--dur-close) var(--ease-in), margin-top var(--dur-close) var(--ease-in);
+}
+.reveal.open { grid-template-rows: 1fr; margin-top: 0; transition-duration: var(--dur-disclose); transition-timing-function: var(--ease-out); }
+.reveal-body { min-height: 0; overflow: hidden; }
+.reveal.settled .reveal-body { overflow: visible; }
+.reveal-body > * > * { opacity: 0; transform: translateY(4px); transition: opacity var(--dur-close) var(--ease-in), transform var(--dur-close) var(--ease-in); }
+.reveal.open .reveal-body > * > * { opacity: 1; transform: none; transition-duration: var(--dur-disclose); transition-timing-function: var(--ease-out); }
+.reveal.open .reveal-body > * > :nth-child(2) { transition-delay: 20ms; }
+.reveal.open .reveal-body > * > :nth-child(3) { transition-delay: 40ms; }
+.reveal.open .reveal-body > * > :nth-child(4) { transition-delay: 60ms; }
+.reveal.open .reveal-body > * > :nth-child(5) { transition-delay: 80ms; }
+.reveal.open .reveal-body > * > :nth-child(n + 6) { transition-delay: 100ms; }
+/* Native disclosures (Manual setup, Advanced, Earlier notes, Still collecting…). */
+details { interpolate-size: allow-keywords; }
+details::details-content {
+  block-size: 0; overflow: clip; opacity: 0;
+  transition: block-size var(--dur-close) var(--ease-in), opacity var(--dur-close) var(--ease-in), content-visibility var(--dur-close) var(--ease-in) allow-discrete;
+}
+details[open]::details-content { block-size: auto; opacity: 1; transition-duration: var(--dur-disclose); transition-timing-function: var(--ease-out); }
+/* Menus and pill dropdowns: a quick lift out of their button, and a quicker fade away. */
+.menu { animation: menu-in var(--dur-fast) var(--ease-out) both; }
+.menu.leaving { animation: menu-out var(--dur-fast) var(--ease-in) both; pointer-events: none; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(var(--menu-dy, -4px)) scale(0.98); } }
+@keyframes menu-out { to { opacity: 0; transform: scale(0.98); } }
+.tile-select svg { transition: transform var(--dur-fast) var(--ease-out); }
+.tile-select[aria-expanded='true'] { background: var(--surface-1); border-color: var(--ink-300); }
+.tile-select[aria-expanded='true'] svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-body > * > *, details::details-content { transition: none; }
+  .menu, .menu.leaving { animation: none; }
+  .tile-select svg { transition: none; }
+}
+/* Daily glucose, "Show all days": the earlier days fade up into place, nearest first, 20ms apart. */
+.daily-table tr.row-in { animation: row-in var(--dur-disclose) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 20ms); }
+@keyframes row-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .daily-table tr.row-in { animation: none; } }
+
+/* Audit fixes (Nov 25) */
+/* Edit mode: a narrow tile's title wraps to two lines instead of "YOUR REVIEW QU…". */
+.tile.arrange .tile-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 14px; }
+/* A focused resize handle shows itself, not only on hover. */
+.tile.arrange .resize-handle:focus-visible { background: var(--surface-0); border-color: var(--ink-200); color: var(--ink-900); outline: 2px solid var(--glass-focus-ring); outline-offset: 2px; opacity: 1; }

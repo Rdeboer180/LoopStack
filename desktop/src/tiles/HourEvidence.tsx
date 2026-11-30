@@ -6,6 +6,16 @@ import { eligibleForBuild } from '../data/suggestions';
 import { useTracked } from '../data/tracked';
 import type { FaceProps } from './faces';
 import './hourEvidence.css';
+import { CopyButton } from '../ui/kit';
+import { hourSummary } from '../data/hourSummary';
+import type { HourSelection } from '../nav';
+import { leaveTile } from '../ui/expand';
+
+/** Ask about this hour in the assistant you connect (Settings → AI connection): copies the question with the hour's summary, no dates or individual readings. */
+function CopyHourPrompt({ selection }: { selection: HourSelection }) {
+  const text = () => { const s = hourSummary(DATA, selection); return `Using LoopStack, what do my ${s.weekday} readings from ${s.localHour} show, and what limits the comparison? Observations only.\n\n${JSON.stringify(s, null, 2)}`; };
+  return <CopyButton text={text} label="Copy question for your assistant" copiedLabel="Copied: paste it into your assistant" />;
+}
 
 type Grid = typeof DATA.WEEKDAY_GRID;
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -84,8 +94,8 @@ export function HourEvidence({ route, go }: FaceProps) {
         <span className="small">{selected.reliable ? total + ' readings across ' + weekCount(selected.weeksVoted) : dates.length ? 'Limited coverage · ' + weekCount(selected.weeksVoted) + ' met the sample minimum' : 'No readings recorded for this hour'}</span>
       </div>
       <div className="row wrap">
-        {!detail && <button type="button" className="text-btn" onClick={() => go({ tile: 'hour-evidence', evidence: selection })}>Inspect dates</button>}
-        {dates.length > 0 && <button type="button" className="quiet-btn" onClick={() => go({ view: 'assistant', evidence: selection })}>Ask about this hour</button>}
+        {!detail && <button type="button" className="text-btn" onClick={(e) => leaveTile(e.currentTarget, () => go({ tile: 'hour-evidence', evidence: selection }))}>Inspect dates</button>}
+        {dates.length > 0 && <CopyHourPrompt selection={selection} />}
       </div>
       {detail && <div className="stack-8 hour-samples"><h3 className="h3">Dates behind this hour</h3>
         <p className="small">Each date needs {MIN_READINGS_PER_CELL_WEEK} readings to count. Percentages pool readings from counted dates. The median uses each date once. Totals appear after {MIN_WEEKS_PER_CELL} counted weeks.</p>
@@ -104,7 +114,10 @@ export function ReviewQueue({ go, route }: FaceProps) {
   return <section className={(route.tile === 'review-queue' ? 'panel ' : '') + 'focus-queue'} aria-label="Review destinations">
     {DATA.source !== 'synthetic' && <p className="caption">Your profile</p>}
     <div><h3 className="h3">Observations</h3><p className="small">{observed} available to review</p><button type="button" className="text-btn" onClick={() => go({ view: 'suggestions' })}>Review suggestions</button></div>
-    <div><h3 className="h3">Favorite meals</h3><p className="small">{foods} {foods === 1 ? 'food has' : 'foods have'} repeat entries</p><button type="button" className="text-btn" onClick={() => go({ tile: 'meals' })}>Compare meals</button></div>
-    <div><h3 className="h3">Next build</h3><p className="small">{drafts} staged {drafts === 1 ? 'draft' : 'drafts'} awaiting review</p><button type="button" className="text-btn" onClick={() => { openNextBuild(); go({ view: 'assistant' }); }}>Open next build</button></div>
+    <div><h3 className="h3">Favorite meals</h3><p className="small">{foods} {foods === 1 ? 'food has' : 'foods have'} repeat entries</p><button type="button" className="text-btn" onClick={(e) => leaveTile(e.currentTarget, () => go({ tile: 'meals' }))}>Compare meals</button></div>
+    {/* With nothing staged, the way forward is the ready suggestions, not an empty next build (UX pass, Nov 25). */}
+    {drafts > 0
+      ? <div><h3 className="h3">Next build</h3><p className="small">{drafts} staged {drafts === 1 ? 'draft' : 'drafts'} awaiting review</p><button type="button" className="text-btn" onClick={() => { openNextBuild(); go({ view: 'assistant' }); }}>Open next build</button></div>
+      : <div><h3 className="h3">Next build</h3><p className="small">Nothing staged yet. Add ready suggestions to start one.</p><button type="button" className="text-btn" onClick={() => go({ view: 'suggestions' })}>See ready suggestions</button></div>}
   </section>;
 }

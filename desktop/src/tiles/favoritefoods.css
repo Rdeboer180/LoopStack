@@ -220,3 +220,94 @@
 .ff-wd-note { margin: 0; font-size: 13px; line-height: 19px; color: var(--ink-900); }
 .ff-wd-tag { display: inline-block; margin-right: 6px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-0); border: 1px solid var(--ink-200); font-size: 11px; font-weight: 600; }
 .ff-wd-note.meal\+weekday .ff-wd-tag, .ff-wd-note.weekday .ff-wd-tag { border-color: var(--ink-900); }
+
+/* The home tile, one food across it (Nov 26, board call). The card you press grows into the tile and
+   shows the top of that food's breakdown. The body scrolls inside the tile, so nothing is cut off; More
+   details stays pinned below it and grows the same panel into the full page (ui/expand.ts). Same surface
+   as an open card. */
+.ff-glance.peeking { overflow: hidden; }
+.ff-glance > .ff-peek { flex: 1 1 auto; }
+.ff-peek { min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 10px 14px 10px 10px; border: 1px solid var(--brand-primary); border-radius: 16px; background: var(--surface-0); box-shadow: var(--shadow-card); container-type: inline-size; }
+.ff-peek-head { display: flex; align-items: center; gap: 4px 12px; min-width: 0; flex-wrap: wrap; }
+.ff-peek-back { flex: none; }
+.ff-peek-title { margin: 0; flex: 0 1 auto; min-width: 0; font-size: var(--text-h3); line-height: var(--text-h3-lh); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ff-peek-title > span { margin-right: 8px; }
+.ff-peek-dots { margin-left: auto; }
+.ff-peek-dots .ff-dots-wrap { flex-direction: row; align-items: center; gap: 8px; }
+.ff-peek-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 10px; padding: 0 4px 4px; border-radius: 10px; }
+.ff-peek-body > * { flex: none; }
+/* A soft edge only on a side with more to scroll to: 16px under the head, 32px over More details. */
+.ff-peek-body.above { mask-image: linear-gradient(to bottom, transparent, var(--ink-900) 16px); }
+.ff-peek-body.below { mask-image: linear-gradient(to bottom, var(--ink-900) calc(100% - 32px), transparent); }
+.ff-peek-body.above.below { mask-image: linear-gradient(to bottom, transparent, var(--ink-900) 16px, var(--ink-900) calc(100% - 32px), transparent); }
+/* The mask would hide the body's own ring, so keyboard focus rings the whole peek instead (inset: the tile clips outside it). */
+.ff-peek-body:focus-visible { outline: none; }
+.ff-peek:has(> .ff-peek-body:focus-visible) { outline: 2px solid var(--glass-focus-ring); outline-offset: -2px; }
+.ff-peek-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(200px, 1fr); gap: 12px; align-items: stretch; }
+.ff-peek-chart { min-height: 120px; border-radius: 10px; }
+.ff-peek-stats { display: grid; gap: 6px; align-content: start; }
+.ff-peek-stats > span { display: flex; flex-direction: column; gap: 0; padding: 6px 10px; border-radius: var(--radius-input); background: var(--surface-1); min-width: 0; }
+.ff-peek-val { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; }
+.ff-peek-val b { font-size: 18px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-900); }
+.ff-peek-val b.ff-dd-out { font-size: 13px; line-height: 20px; }
+.ff-peek-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 4px; position: relative; }
+.ff-peek-more { align-self: auto; }
+@container (max-width: 560px) {
+  .ff-peek-grid { grid-template-columns: minmax(0, 1fr); }
+  .ff-peek-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ff-peek-chart { min-height: 110px; }
+}
+.ff-title { width: fit-content; }
+/* Opened from the home tile's More details: drawn open from the first frame, the morph is the opening. */
+.ff-expand.instant, .ff-expand.instant .ff-bd { animation: none; }
+
+/* The morph itself (View Transitions, kept to the tile). Favorite foods' own timings, unchanged: the card
+   grows in 320ms on cubic-bezier(0.2, 0.8, 0.2, 1) and shrinks back in 240ms on (0.4, 0, 0.2, 1). The other
+   cards step back first (140ms) and settle in last on the way back; the name travels whole; the chart
+   lands last, because it's what you picked the card for. The rest of the page holds still. */
+html.ls-tile::view-transition-old(root) { animation: ls-fade-out 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html.ls-tile::view-transition-new(root) { animation: ls-fade-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+::view-transition-group(ff-card), ::view-transition-group(ff-name), ::view-transition-group(ff-chart) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+html.ls-tile-back::view-transition-group(ff-card), html.ls-tile-back::view-transition-group(ff-name), html.ls-tile-back::view-transition-group(ff-chart) { animation-duration: 240ms; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+/* The box is the surface itself: it carries its own edge, fill and lift, and turns from the card's into the peek's
+   (and back) on the same clock as the box, so a growing or shrinking box never shows as a blank white patch.
+   The outline sits inset, drawn over both pictures, so the edge stays at the box edge while they are cropped. */
+::view-transition-image-pair(ff-card) { overflow: hidden; border-radius: 16px; isolation: isolate; outline: 1px solid; outline-offset: -1px; animation: ff-surface-grow 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html.ls-tile-back::view-transition-image-pair(ff-card) { animation: ff-surface-shrink 240ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes ff-surface-grow {
+  from { background-color: var(--ff-card-bg, var(--surface-1)); outline-color: var(--ff-card-edge, var(--ink-200)); box-shadow: none; }
+  to { background-color: var(--surface-0); outline-color: var(--brand-primary); box-shadow: var(--shadow-card); }
+}
+@keyframes ff-surface-shrink {
+  from { background-color: var(--surface-0); outline-color: var(--brand-primary); box-shadow: var(--shadow-card); }
+  to { background-color: var(--ff-card-bg, var(--surface-1)); outline-color: var(--ff-card-edge, var(--ink-200)); box-shadow: none; }
+}
+/* Both pictures stay their own size, pinned top-left, while the box grows or shrinks around them: the card's
+   words never balloon, and the peek is revealed rather than zoomed. */
+::view-transition-old(ff-card), ::view-transition-new(ff-card) { width: 100%; height: 100%; object-fit: none; object-position: left top; mix-blend-mode: normal; }
+/* The growing card passes over the cards stepping back, never under them; its name and chart ride on top. */
+::view-transition-group(ff-card) { z-index: 1; }
+::view-transition-group(ff-name), ::view-transition-group(ff-chart) { z-index: 2; }
+::view-transition-old(ff-card) { animation: ls-fade-out 120ms cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(ff-card) { animation: ls-fade-in 200ms cubic-bezier(0.2, 0.8, 0, 1) 100ms both; }
+html.ls-tile-back::view-transition-old(ff-card) { z-index: 1; animation: ls-fade-out 120ms cubic-bezier(0.4, 0, 1, 1) both; }
+html.ls-tile-back::view-transition-new(ff-card) { animation: ls-fade-in 160ms cubic-bezier(0.2, 0.8, 0, 1) 40ms both; }
+::view-transition-old(ff-name), ::view-transition-new(ff-name) { height: 100%; width: auto; object-fit: fill; }
+::view-transition-old(ff-name) { animation: ls-fade-out 160ms cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(ff-name) { animation: ls-fade-in 200ms cubic-bezier(0.2, 0.8, 0, 1) 60ms both; }
+::view-transition-old(ff-chart), ::view-transition-new(ff-chart) { width: 100%; height: 100%; object-fit: fill; }
+::view-transition-old(ff-chart) { animation: ls-fade-out 160ms cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(ff-chart) { animation: ls-fade-in 220ms cubic-bezier(0.2, 0.8, 0, 1) 100ms both; }
+html.ls-tile-back::view-transition-old(ff-chart) { animation-duration: 120ms; }
+html.ls-tile-back::view-transition-new(ff-chart) { animation: ls-fade-in 160ms cubic-bezier(0.2, 0.8, 0, 1) 60ms both; }
+::view-transition-group(*.ff-sib) { animation-duration: 0s; }
+::view-transition-old(*.ff-sib) { animation: ff-recede 140ms cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(*.ff-sib) { animation: ff-return 200ms cubic-bezier(0.2, 0.8, 0, 1) 80ms both; }
+@keyframes ff-recede { to { opacity: 0; transform: scale(0.96); } }
+@keyframes ff-return { from { opacity: 0; transform: scale(0.96); } }
+/* The Favorite foods page can open on one food (More details), scrolled past its own heading: the way back
+   stays in reach, pinned over the page, and the food's breakdown lands just under it. */
+/* A band in the page colour from the very top of the scroll area (it reaches up through the page padding), so nothing
+   scrolls into view behind the pill. Same layout at rest: its padding offsets its margin. */
+.detail-page:has(> .ff) > .detail-head { position: sticky; top: calc(-1 * var(--space-6)); z-index: 3; margin: calc(-1 * var(--space-6)) 0 calc(-1 * var(--space-4)); padding: var(--space-6) 0 var(--space-4); background: var(--canvas); }
+.detail-page:has(> .ff) > .detail-head .back-btn { box-shadow: var(--shadow-card); }

@@ -26,6 +26,7 @@ export type TileKind =
   | 'before-after'
   | 'time-in-range'
   | 'device-life'
+  | 'site-day'
   | 'care-thread'
   | 'meals'
   | 'daily-glucose'
@@ -43,19 +44,22 @@ export interface TileSpec {
   minH: number;
   /** PROD-2: on every dashboard, never removable. */
   pinned?: boolean;
+  /** False for a tile that doesn't read the period (device state, messages, counts): its detail page shows no period pill. */
+  period?: false;
 }
 
 export const TILES: Record<TileKind, TileSpec> = {
   'hour-evidence': { kind: 'hour-evidence', title: 'Weekday by hour', blurb: 'Inspect glucose readings and dates behind each hour', w: 8, h: 3, minW: 6, minH: 3 },
-  'review-queue': { kind: 'review-queue', title: 'Your review queue', blurb: 'Open observations, meal comparisons and staged drafts', w: 4, h: 3, minW: 4, minH: 3 },
+  'review-queue': { kind: 'review-queue', title: 'Your review queue', blurb: 'Open observations, meal comparisons and staged drafts', w: 4, h: 3, minW: 4, minH: 3, period: false },
   'glucose-now': { kind: 'glucose-now', title: 'Glucose now', blurb: 'CGM reading, trend, Loop status, active insulin and carbs', w: 4, h: 2, minW: 4, minH: 2 },
   'heads-ups': { kind: 'heads-ups', title: 'Daily trend heads-ups', blurb: 'Weekday stretches that often run low or high', w: 4, h: 2, minW: 4, minH: 2, pinned: true },
   'day-tracker': { kind: 'day-tracker', title: 'Day tracker', blurb: 'Glucose, insulin, carbs and exercise by hour for a weekday', w: 8, h: 3, minW: 6, minH: 2, pinned: true },
   'what-loop-did': { kind: 'what-loop-did', title: 'What Loop did', blurb: 'Delivered against scheduled, 14 days by 24 hours', w: 8, h: 3, minW: 6, minH: 2 },
   'before-after': { kind: 'before-after', title: 'Before and after', blurb: 'Lunch, before and after your latest settings change', w: 6, h: 2, minW: 4, minH: 2 },
   'time-in-range': { kind: 'time-in-range', title: 'Time in range', blurb: 'Five bands, 14 days', w: 4, h: 2, minW: 4, minH: 2 },
-  'device-life': { kind: 'device-life', title: 'Device life', blurb: 'Pod age, sensor day, Loop build expiry', w: 4, h: 1, minW: 4, minH: 1 },
-  'care-thread': { kind: 'care-thread', title: 'Care-team thread', blurb: 'Messages with your care team', w: 4, h: 2, minW: 4, minH: 2 },
+  'device-life': { kind: 'device-life', title: 'Device life', blurb: 'Pod age, sensor day, Loop build expiry', w: 4, h: 1, minW: 4, minH: 1, period: false },
+  'site-day': { kind: 'site-day', title: 'Site day', blurb: 'The day of your site you’re on, and time in range on day 1, 2, 3 across your recent sites', w: 4, h: 2, minW: 4, minH: 1, period: false },
+  'care-thread': { kind: 'care-thread', title: 'Care-team thread', blurb: 'Messages with your care team', w: 4, h: 2, minW: 4, minH: 2, period: false },
   meals: { kind: 'meals', title: 'Favorite foods', blurb: 'Every time you had each favorite: how it went, absorption entered against observed', w: 8, h: 3, minW: 6, minH: 2 },
   'hour-by-hour': { kind: 'hour-by-hour', title: 'Hour by hour', blurb: 'Each hour of the day across the period: median, and how often it ran low or high', w: 8, h: 2, minW: 6, minH: 2 },
   'key-numbers': { kind: 'key-numbers', title: 'Key numbers', blurb: 'Average glucose, GMI and variability for the period', w: 4, h: 2, minW: 4, minH: 2 },
@@ -93,6 +97,7 @@ export const PRESETS: Record<PresetId, { name: string; blurb: string; tiles: [Ti
       ['review-queue', 4, 3],
       ['day-tracker', 8, 3],
       ['device-life', 4, 1],
+      ['site-day', 4, 2],
       ['care-thread', 4, 2],
       ['time-in-range', 4, 3],
       ['meals', 8, 3],

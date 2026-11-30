@@ -1,0 +1,114 @@
+/* Site day (SiteDayHub.tsx). Tokens only. */
+.empty {
+  font-size: var(--text-small);
+  line-height: var(--text-small-lh);
+  color: var(--ink-500);
+  margin: 0;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.verdict {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body-lh);
+  font-weight: 600;
+  color: var(--ink-900);
+}
+.verdictQuiet {
+  font-weight: 400;
+  color: var(--ink-700);
+}
+
+/* Bars share one 0–100% track so rows compare directly (VIS-1). The goal line
+   sits at 70% of the track column: label column 64px, value column 88px, gaps 12px. */
+.bars {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.row {
+  display: grid;
+  grid-template-columns: 64px 1fr 88px;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 28px;
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-lh);
+  font-weight: 600;
+  color: var(--ink-700);
+}
+.now {
+  font-size: var(--text-label);
+  line-height: var(--text-label-lh);
+  font-weight: 600;
+  color: var(--surface-0);
+  background: var(--ink-900);
+  border-radius: var(--radius-pill);
+  padding: 1px 6px;
+}
+.track {
+  position: relative;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--ink-200);
+  overflow: hidden;
+}
+.trackNow {
+  box-shadow: inset 0 0 0 2px var(--ink-900);
+}
+.thin {
+  background: repeating-linear-gradient(45deg, var(--surface-1) 0 4px, var(--ink-200) 4px 6px);
+}
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 0 6px 6px 0;
+  background: var(--range-in);
+  transform-origin: left;
+  animation: rise 400ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.value {
+  font-size: var(--text-small);
+  line-height: var(--text-small-lh);
+  font-weight: 600;
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.goal {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* 64px label + 12px gap, then 70% of the track (container less 64 + 88 + two 12px gaps). */
+  left: calc(76px + (100% - 176px) * 0.7);
+  border-left: 1px dashed var(--ink-400);
+  pointer-events: none;
+}
+.caption {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small-lh);
+  color: var(--ink-500);
+}
+
+@keyframes rise {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill { animation: none; }
+}

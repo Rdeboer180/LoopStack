@@ -43,7 +43,7 @@ export function Onboarding({ onPreset, go }: { onPreset: (p: PresetId) => void; 
   const later = () => { saveSetup({ closed: true }); closeSetup(); announce('Setup set aside. Settings keeps the checklist.'); };
   const to = (next: StepperId) => { goSetupStep(next); announce(`${TITLE[next]}, step ${STEPPER_IDS.indexOf(next) + 1} of ${STEPPER_IDS.length}.`); };
   const useLayout = () => { onPreset(picked); saveSetup({ layoutChosen: true }); announce(`${PRESETS[picked].name} layout chosen.`); to('done'); };
-  const open = (view: 'review' | 'assistant' | 'library') => { saveSetup({ closed: true }); closeSetup(); go({ view }); };
+  const open = (view: 'review' | 'assistant' | 'library' | 'settings') => { saveSetup({ closed: true }); closeSetup(); go({ view }); };
   const sampleNow = DATA.source === 'synthetic';
 
   return (
@@ -99,7 +99,7 @@ export function Onboarding({ onPreset, go }: { onPreset: (p: PresetId) => void; 
               <p className="small">{sampleNow && !facts.nightscout ? 'You’re on sample data. Connect your Nightscout from Settings whenever you’re ready.' : 'Your numbers are on the dashboard.'} Three more things, each set up where you use it:</p>
               <ul className="setup-later">
                 <li><div><span className="strong">Add your care team</span><span className="caption">Name and email, so Share and Email address them. LoopStack never contacts them.</span></div><button type="button" className="quiet-btn" onClick={() => open('review')}>Open Care-team review</button></li>
-                <li><div><span className="strong">Ask about your numbers</span><span className="caption">Needs your own Anthropic key. Nothing is sent until you ask.</span></div><button type="button" className="quiet-btn" onClick={() => open('assistant')}>Open Ask & build</button></li>
+                <li><div><span className="strong">Ask about your numbers</span><span className="caption">Connect Claude Desktop, Claude Code or Cursor. You choose what it can read.</span></div><button type="button" className="quiet-btn" onClick={() => open('settings')}>Open AI connection</button></li>
                 <li><div><span className="strong">Add features to your Loop</span><span className="caption">Needs your GitHub fork. Every change is shown and approved by you first.</span></div><button type="button" className="quiet-btn" onClick={() => open('library')}>Open Feature library</button></li>
               </ul>
             </>

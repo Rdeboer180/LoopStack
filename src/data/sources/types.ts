@@ -38,6 +38,7 @@ import type { AgpProfile } from '@/lib/metrics/agp';
 import type { MealPanels } from '@/lib/metrics/mealPanels';
 import type { CorrectionOutcomes } from '@/lib/metrics/correctionOutcomes';
 import type { TempBasalUse } from '@/lib/metrics/tempBasalUse';
+import type { SiteDayReport } from '@/lib/metrics/siteDay';
 
 /** Identifier for a registered data source implementation. */
 export type DataSourceKind = 'mock' | 'healthkit' | 'nightscout' | 'combined';
@@ -195,6 +196,8 @@ export type DataSnapshot = {
   correctionOutcomes: DataResult<CorrectionOutcomes>;
   /** Time at max basal and zero temps. Empty where the source has no temps. */
   tempBasalUse: DataResult<TempBasalUse>;
+  /** Time in range by day of the pump site, from site / pod / cannula changes. Empty where the source has none (Apple Health). */
+  siteDay: DataResult<SiteDayReport>;
 };
 
 /** Subscribe callback — invoked any time the snapshot changes. */

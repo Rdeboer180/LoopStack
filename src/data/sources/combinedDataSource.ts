@@ -126,6 +126,8 @@ export function mergeSnapshots(
     // Temp basals exist only on the Nightscout side; Apple Health's long read
     // is boluses only, so this is Nightscout's whatever the insulin owner.
     tempBasalUse: ns.tempBasalUse,
+    // Site changes exist only on the Nightscout side too.
+    siteDay: ns.siteDay,
 
     metrics: {
       ...ns.metrics,

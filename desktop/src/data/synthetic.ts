@@ -17,6 +17,7 @@ import { mealResponses, type MealInputs } from './meals';
 import { summariseDay } from './daily';
 import { BANDS, bandRead } from './ranges';
 import { computeHypoReport } from '@/lib/metrics/hypoEvents';
+import { sampleSiteDay } from './sampleHistory';
 
 export const DAYS = [
   'Fri 30', 'Sat 31', 'Sun 1', 'Mon 2', 'Tue 3', 'Wed 4', 'Thu 5', 'Fri 6',
@@ -462,6 +463,8 @@ function samSuggestions(): Suggestion[] {
   ];
 }
 
+let siteDayCache: Dataset['SITE_DAY'] | null = null;
+
 export const SYNTHETIC: Dataset = {
   source: 'synthetic',
   sourceLabel: 'synthetic',
@@ -514,6 +517,8 @@ export const SYNTHETIC: Dataset = {
   DAILY: samDaily(),
   MEALS: SAM_MEALS,
   SUGGESTIONS: samSuggestions(),
+  // Read on first use: the made-up history imports this module, so it can't run while this one loads.
+  get SITE_DAY() { return (siteDayCache ??= sampleSiteDay()); },
   THERAPY: { ...realLoopTherapy, from: 'sample' },
   LOWS: computeHypoReport({ glucose: samMeals().glucose.map((g) => ({ iso: new Date(g.at).toISOString(), mgdl: g.mgdl })), target: { lowMgdl: BANDS.low, highMgdl: BANDS.high, urgentLowMgdl: BANDS.urgentLow }, now: new Date(2026, 10, 13), windowDays: 14 }),
 };

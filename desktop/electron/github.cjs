@@ -15,7 +15,10 @@ const path = require('node:path');
 
 // A fake GitHub can stand in while developing; the packaged app always uses GitHub.
 const API = !app.isPackaged && process.env.LOOPSTACK_GITHUB_API ? process.env.LOOPSTACK_GITHUB_API : 'https://api.github.com';
+// "Build now" starts the manual workflow; builds can also come from the
+// LoopWorkspace auto workflow, so status reads runs from both.
 const WORKFLOW = 'build_loop.yml';
+const BUILD_WORKFLOWS = ['build_loop.yml', 'build_loop_auto.yml'];
 const TESTFLIGHT_DAYS = 90;
 const TIMEOUT = 30_000;
 
@@ -111,19 +114,59 @@ async function loopVersion(token, cfg) {
   }
 }
 
+/** The branch's runs of either build workflow, newest first. Pure. */
+function buildRuns(runs) {
+  return (Array.isArray(runs) ? runs : [])
+    .filter((r) => BUILD_WORKFLOWS.includes(path.posix.basename(String(r?.path || '').split('@')[0])))
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+}
+
+/** Why a run failed, from its jobs and the failed job's annotations: the job, the step, and GitHub's error line. Pure. */
+function failureFrom(jobs, annotations) {
+  const job = (Array.isArray(jobs) ? jobs : []).find((j) => j.conclusion === 'failure');
+  if (!job) return null;
+  const step = (job.steps || []).find((st) => st.conclusion === 'failure');
+  const note = (Array.isArray(annotations) ? annotations : [])
+    .filter((a) => a.annotation_level === 'failure')
+    .map((a) => String(a.message || '').trim())
+    .find((m) => m && !/^Process completed with exit code/i.test(m));
+  return { job: job.name || null, step: step?.name || null, message: note ? note.replace(/\s+/g, ' ').slice(0, 300) : null };
+}
+
+/** Best effort: annotations need Checks read access, which a minimal token may not have. */
+async function failureReason(token, base, runId) {
+  try {
+    const { data } = await gh(token, 'GET', `${base}/actions/runs/${runId}/jobs?per_page=50`);
+    const jobs = data?.jobs || [];
+    const failed = jobs.find((j) => j.conclusion === 'failure');
+    const notes = failed
+      ? await gh(token, 'GET', `${base}/check-runs/${failed.id}/annotations?per_page=50`).then((r) => r.data).catch(() => [])
+      : [];
+    return failureFrom(jobs, notes);
+  } catch {
+    return null;
+  }
+}
+
 async function readStatus(cfg) {
   const t = cfg.token;
   const base = `/repos/${cfg.owner}/${cfg.repo}`;
-  const [{ data: repo }, version, patches, workflow, runs, wfText] = await Promise.all([
+  const [{ data: repo }, version, patches, workflow, allRuns] = await Promise.all([
     gh(t, 'GET', base),
     loopVersion(t, cfg),
     gh(t, 'GET', `${base}/contents/patches?ref=${encodeURIComponent(cfg.branch)}`).then((r) => r.data).catch((e) => (e.status === 404 ? [] : Promise.reject(e))),
     gh(t, 'GET', `${base}/actions/workflows/${WORKFLOW}`).then((r) => r.data).catch((e) => (e.status === 404 ? null : Promise.reject(e))),
-    gh(t, 'GET', `${base}/actions/workflows/${WORKFLOW}/runs?branch=${encodeURIComponent(cfg.branch)}&per_page=20`).then((r) => r.data.workflow_runs || []).catch((e) => (e.status === 404 ? [] : Promise.reject(e))),
-    gh(t, 'GET', `${base}/contents/.github/workflows/${WORKFLOW}?ref=${encodeURIComponent(cfg.branch)}`).then((r) => b64(r.data?.content)).catch(() => ''),
+    gh(t, 'GET', `${base}/actions/runs?branch=${encodeURIComponent(cfg.branch)}&per_page=50`).then((r) => r.data.workflow_runs || []).catch((e) => (e.status === 404 ? [] : Promise.reject(e))),
   ]);
-  const run = (r) => r && { id: r.id, status: r.status, conclusion: r.conclusion, event: r.event, createdAt: r.created_at, url: r.html_url };
+  const runs = buildRuns(allRuns);
   const latest = runs[0] || null;
+  // Customizations come from the workflow that built last, falling back to the manual one.
+  const wfFile = latest ? path.posix.basename(String(latest.path).split('@')[0]) : WORKFLOW;
+  const [wfText, failure] = await Promise.all([
+    gh(t, 'GET', `${base}/contents/.github/workflows/${wfFile}?ref=${encodeURIComponent(cfg.branch)}`).then((r) => b64(r.data?.content)).catch(() => ''),
+    latest?.conclusion === 'failure' ? failureReason(t, base, latest.id) : null,
+  ]);
+  const run = (r) => r && { id: r.id, status: r.status, conclusion: r.conclusion, event: r.event, createdAt: r.created_at, url: r.html_url, workflow: r.name || null };
   // A cancelled run means "nothing to build" in LoopWorkspace; only success put a build in TestFlight.
   const lastBuilt = runs.find((r) => r.conclusion === 'success') || null;
   const expires = lastBuilt ? new Date(Date.parse(lastBuilt.updated_at || lastBuilt.created_at) + TESTFLIGHT_DAYS * 86_400_000).toISOString() : null;
@@ -138,7 +181,7 @@ async function readStatus(cfg) {
     patches: Array.isArray(patches) ? patches.filter((p) => p.type === 'file').map((p) => p.name) : [],
     customizations: customizationNames(wfText),
     workflow: workflow ? { state: workflow.state, url: workflow.html_url } : null,
-    latestRun: run(latest),
+    latestRun: latest && { ...run(latest), failure },
     lastBuild: run(lastBuilt),
     testflightExpiresAt: expires,
     readAt: new Date().toISOString(),
@@ -241,4 +284,4 @@ function register() {
   });
 }
 
-module.exports = { register, parseRepo, customizationNames, readStatus, readConfig, recentCommits, gh, b64 };
+module.exports = { register, parseRepo, customizationNames, buildRuns, failureFrom, readStatus, readConfig, recentCommits, gh, b64 };

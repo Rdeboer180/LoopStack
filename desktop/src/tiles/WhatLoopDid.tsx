@@ -10,6 +10,7 @@ import { hourName, rangeLabel } from '../data/derive';
 import { balance, findPatterns, hourRows, type Balance, type HourRow, type Pattern } from '../data/patterns';
 import { loopPatternInputs } from '../data/loopPatterns';
 import type { FaceProps } from './faces';
+import { Reveal } from '../ui/kit';
 import './whatloopdid.css';
 import { BANDS } from '../data/ranges';
 
@@ -255,7 +256,7 @@ function PatternCard({ p, rows, rank }: { p: Pattern; rows: HourRow[]; rank: num
       <button type="button" className="text-btn wld-expand" aria-expanded={open} aria-controls={`${id}-more`} onClick={() => setOpen((o) => !o)}>
         {open ? 'Hide the days' : `See the ${p.weekday != null ? WD_LONG[p.weekday] + 's' : 'days'}, one by one`}
       </button>
-      {open && (
+      <Reveal open={open}>
         <div id={`${id}-more`} className="wld-more">
           <WindowChart p={p} />
           <table className="wld-days">
@@ -265,7 +266,7 @@ function PatternCard({ p, rows, rank }: { p: Pattern; rows: HourRow[]; rank: num
           </table>
           <p className="caption">A day shows it when its net over {rangeLabel(p.start, p.end)} is beyond 15% of scheduled (at least 0.05 U/hr) in the same direction. Median across the {p.seen} days that showed it: {uph(p.netUph)}.</p>
         </div>
-      )}
+      </Reveal>
     </article>
   );
 }
@@ -362,7 +363,7 @@ export function WhatLoopDidDetail() {
 
       <section className="stack-12" aria-labelledby="wld-every">
         <button type="button" id="wld-every" className="quiet-btn" aria-expanded={every} aria-controls="wld-every-table" onClick={() => setEvery((e) => !e)}>{every ? 'Hide every hour' : 'See every hour'}</button>
-        {every && <div id="wld-every-table" className="panel wld-every"><EveryHour rows={rows} /></div>}
+        <Reveal open={every}><div id="wld-every-table" className="panel wld-every"><EveryHour rows={rows} /></div></Reveal>
       </section>
       <p className="caption">What Loop did, not what to change.</p>
     </div>

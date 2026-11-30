@@ -68,7 +68,7 @@ export function DailyGlucoseDetail() {
               const isToday = DAILY.today != null && i === rows.length - 1;
               const missing = d.meanMgdl == null || (!d.usable && !isToday);
               return (
-                <tr key={`${d.day}-${i}`} aria-selected={sel === i || undefined} onMouseEnter={() => setSel(i)} onMouseLeave={() => setSel(null)}>
+                <tr key={`${d.day}-${i}`} className={allRows && i < rows.length - SHOWN ? 'row-in' : undefined} style={allRows && i < rows.length - SHOWN ? { ['--i' as string]: Math.min(8, rows.length - SHOWN - 1 - i) } : undefined} aria-selected={sel === i || undefined} onMouseEnter={() => setSel(i)} onMouseLeave={() => setSel(null)}>
                   <th scope="row">{d.label}{isToday ? ', so far' : ''}</th>
                   {missing ? (
                     <td colSpan={6} className="muted">Not counted{d.day === NOT_COUNTED && NOT_COUNTED_CAUSE ? `: ${NOT_COUNTED_CAUSE.toLowerCase()}` : ''} · {d.readings} readings</td>

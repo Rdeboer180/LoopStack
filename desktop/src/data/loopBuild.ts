@@ -3,7 +3,9 @@
 // status read so the Settings panel and the Device life tile agree.
 import { useEffect, useState } from 'react';
 
-export interface Run { id: number; status: string; conclusion: string | null; event: string; createdAt: string; url: string }
+/** Why a build failed: the job, the step, and GitHub's error line when the token can read it. */
+export interface RunFailure { job: string | null; step: string | null; message: string | null }
+export interface Run { id: number; status: string; conclusion: string | null; event: string; createdAt: string; url: string; workflow?: string | null; failure?: RunFailure | null }
 export interface LoopBuildStatus {
   owner: string;
   repo: string;
@@ -41,6 +43,9 @@ export function setLoopBuild(s: LoopBuildStatus | null) {
   current = s;
   for (const f of subs) f(s);
 }
+/** The status as last read, and a way to hear when it changes (the AI connection's snapshot uses both). */
+export const loopBuildNow = () => current;
+export function onLoopBuild(f: (s: LoopBuildStatus | null) => void): () => void { subs.add(f); return () => { subs.delete(f); }; }
 export function useLoopBuild(): LoopBuildStatus | null {
   const [s, set] = useState(current);
   useEffect(() => { subs.add(set); return () => { subs.delete(set); }; }, []);

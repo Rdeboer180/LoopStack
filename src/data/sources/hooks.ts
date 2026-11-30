@@ -101,6 +101,10 @@ export function useWeekdayHourly(): DataSnapshot['weekdayHourly'] {
   return useSnapshotField('weekdayHourly');
 }
 
+export function useSiteDay(): DataSnapshot['siteDay'] {
+  return useSnapshotField('siteDay');
+}
+
 export function useWeekdayExercise(): DataSnapshot['weekdayExercise'] {
   return useSnapshotField('weekdayExercise');
 }

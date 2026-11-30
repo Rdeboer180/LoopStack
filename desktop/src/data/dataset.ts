@@ -222,6 +222,8 @@ export interface Dataset {
   MEALS: import('./meals').Meals;
   /** What LoopStack's readings point at, settings and favorite foods, with a confidence grade each (SAFE-5a). */
   SUGGESTIONS: readonly import('./suggestions').Suggestion[];
+  /** Time in range by day of the pump site, across the site changes of the last 30 days or the period, whichever is longer. */
+  SITE_DAY: import('@/lib/metrics/siteDay').SiteDayReport;
   /** The day tracker for each weekday (0 = Sunday … 6 = Saturday) and 7 = every day; null where there isn't enough data. */
   /** 0–6 Sunday to Saturday, 7 every day, 8 weekdays (Mon–Fri), 9 weekends. */
   DAY_BY_WEEKDAY: readonly (Dataset['DAY'] | null)[];

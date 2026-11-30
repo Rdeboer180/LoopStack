@@ -13,6 +13,7 @@ import { mealResponses } from './meals';
 import { summariseDay } from './daily';
 import { BANDS, bandRead } from './ranges';
 import { computeHypoReport } from '@/lib/metrics/hypoEvents';
+import { computeSiteDays } from '@/lib/metrics/siteDay';
 import { engineInputs, suggestionsFromNightscout, therapyFrom } from './suggestFromNs';
 import { observedAbsorption } from './carbAbsorbed';
 
@@ -603,7 +604,8 @@ export function buildNightscoutDataset(raw: NsRaw, opts: BuildOptions = {}): Dat
   const newest = <K extends keyof NsStatus>(k: K) => [...statuses].reverse().find((s) => s[k])?.[k] ?? null;
   const setup = [newest('version') ?? newest('system') ?? 'Loop', newest('pump'), cgmName(entries)].filter(Boolean).join(' · ');
   const lastOf = (re: RegExp) => raw.treatments.filter((t) => re.test(t.eventType ?? '') && tms(t) <= now).map(tms).sort((a, b) => b - a)[0];
-  const site = lastOf(/site change|pod change|cannula change/i);
+  const SITE_RE = /site change|pod change|cannula change/i;
+  const site = lastOf(SITE_RE);
   const sensor = lastOf(/sensor start|sensor change/i);
   const age = (ms: number) => { const h = Math.floor((now - ms) / HOUR); return `${Math.floor(h / 24)}d ${h % 24}h`; };
 
@@ -684,6 +686,13 @@ export function buildNightscoutDataset(raw: NsRaw, opts: BuildOptions = {}): Dat
       nextVisit: 'not set',
     },
     THERAPY: { ...therapyFrom(latestProfile, now), from: latestProfile ? 'nightscout' : 'sample' },
+    SITE_DAY: computeSiteDays({
+      siteChanges: raw.treatments.filter((t) => SITE_RE.test(t.eventType ?? '')).map(tms),
+      glucose: entries.map((e) => ({ at: e.date, mgdl: e.sgv })),
+      now,
+      windowDays: Math.max(30, days),
+      band: { low: BANDS.low, high: BANDS.high },
+    }),
     LOWS: computeHypoReport({ glucose: entries.map((e) => ({ iso: new Date(e.date).toISOString(), mgdl: e.sgv })), target: { lowMgdl: BANDS.low, highMgdl: BANDS.high, urgentLowMgdl: BANDS.urgentLow }, now: new Date(now), windowDays: days }),
     CGM_NOW,
     HEADS_UP,

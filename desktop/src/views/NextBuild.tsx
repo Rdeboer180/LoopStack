@@ -12,8 +12,7 @@ import { eligibleForBuild, fmtValue } from '../data/suggestions';
 import { useTracked, type BuildAs } from '../data/tracked';
 import { briefFor } from '../data/nextBuild';
 import { ShareData } from './Suggestions';
-import { buildNotesBridge } from '../data/buildNotes';
-import { Segmented, useAnnounce } from '../ui/kit';
+import { CopyButton, Segmented, useAnnounce } from '../ui/kit';
 import { Chat } from './Assistant';
 import { Diff } from '../ui/Diff';
 
@@ -30,11 +29,6 @@ export function NextBuild({ aiReady }: { aiReady: boolean }) {
   const extra = useMemo(() => ({ nextBuild: { note: 'Readings the person added to their next build from LoopStack Suggestions (SAFE-5a). LoopStack writes the patches from these values itself; help them decide branch feature vs in code and what to watch after, never different values.', items } }), [items]);
 
   const builtItems = Object.values(t.all).filter((x) => x.state === 'built');
-  const [briefNote, setBriefNote] = useState<string | null>(null);
-  const copyBrief = async () => {
-    try { await navigator.clipboard.writeText(briefFor(staged, t.all, DATA.today)); setBriefNote('Copied. Paste it into your LLM.'); announce('Copied the build notes.'); }
-    catch { setBriefNote('Copying isn’t available here.'); }
-  };
   const [preview, setPreview] = useState<Preview | null>(null);
   const [skipped, setSkipped] = useState<{ id: string; reason: string }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -109,8 +103,7 @@ export function NextBuild({ aiReady }: { aiReady: boolean }) {
           )}
           {items.length > 0 && !commit && (
             <div className="row wrap">
-              <button type="button" className="quiet-btn" onClick={copyBrief}>Copy for your LLM</button>
-              {briefNote && <span className="caption" role="status">{briefNote}</span>}
+              <CopyButton text={() => briefFor(staged, t.all, DATA.today)} label="Copy for your LLM" copiedLabel="Copied: paste it into your LLM" />
             </div>
           )}
           {builtItems.length > 0 && (
@@ -128,7 +121,8 @@ export function NextBuild({ aiReady }: { aiReady: boolean }) {
               </ul>
             </div>
           )}
-          <ConnectLlm announce={announce} />
+          {/* The old separate build-notes server is gone: the AI connection serves build notes (loopstack_build_notes). */}
+          <p className="caption">To talk these over in Claude Desktop, Claude Code or Cursor, connect it under Settings → AI connection. It can read your build notes there.</p>
           <ShareData tracked={t.all} announce={announce} />
           {!commit && items.length > 0 && <p className="caption">Branch feature: its own patch, switched on and off in the Feature library. In code: part of the LoopStack proposals screen patch.</p>}
         </section>
@@ -174,37 +168,3 @@ export function NextBuild({ aiReady }: { aiReady: boolean }) {
   );
 }
 
-/** How to register the read-only build-notes server with Claude, with this Mac's real paths. */
-function ConnectLlm({ announce }: { announce: (m: string) => void }) {
-  const bridge = buildNotesBridge();
-  const [paths, setPaths] = useState<{ script: string; file: string; scriptExists: boolean } | null>(null);
-  const [note, setNote] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => { void bridge?.paths().then((r) => { if (r.ok) setPaths(r); else setFailed(true); }, () => setFailed(true)); }, [bridge]);
-  if (!bridge) return (
-    <div className="stack-4">
-      <h3 className="h3">Connect your LLM</h3>
-      <p className="small">This works in the LoopStack desktop app. It gives you one command that lets Claude read your build notes from this Mac. Nothing to set up in this preview.</p>
-    </div>
-  );
-  if (failed) return <p className="caption">Couldn’t find where this Mac keeps your build notes, so there is no connect command yet. Restart LoopStack and try again.</p>;
-  if (!paths) return null;
-  const q = (s: string) => `"${s.replace(/(["\\$`])/g, '\\$1')}"`;
-  const command = `claude mcp add loopstack-buildnotes -- node ${q(paths.script)} ${q(paths.file)}`;
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(command); setNote('Copied. Paste it into Terminal.'); announce('Copied the connect command.'); }
-    catch { setNote('Copying isn’t available here.'); }
-  };
-  return (
-    <div className="stack-8">
-      <h3 className="h3">Connect your LLM</h3>
-      <p className="small">Run this once in Terminal and Claude can read your build notes and confidence history from this Mac. It only reads. It can’t change anything in LoopStack, and it never touches your pump or your Loop.</p>
-      <pre className="diff" tabIndex={0} aria-label="Connect command">{command}</pre>
-      <div className="row wrap">
-        <button type="button" className="quiet-btn" onClick={copy}>Copy command</button>
-        {note && <span className="caption" role="status">{note}</span>}
-      </div>
-      {!paths.scriptExists && <p className="caption">The server script isn’t next to this app. Run LoopStack from your project folder, or point the command at scripts/buildnotes-mcp.mjs in your copy.</p>}
-    </div>
-  );
-}

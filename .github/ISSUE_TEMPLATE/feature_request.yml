@@ -1,0 +1,29 @@
+name: Suggest an idea
+description: Something you'd like LoopStack to show or do
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        LoopStack shows observations about what already happened. It will not tell anyone what to dose or change a Loop setting on its own, so ideas are weighed against that.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it matter to you?
+      description: What are you trying to do, or understand, that you can't today?
+    validations:
+      required: false
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Before you send
+      options:
+        - label: I left out my Nightscout address, tokens, keys and real glucose numbers.
+          required: true

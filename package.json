@@ -17,7 +17,8 @@
     "desktop:build": "tsc -p desktop/tsconfig.json && vite build --config desktop/vite.config.ts",
     "desktop:app": "node desktop/scripts/app.mjs",
     "desktop:dist": "npm run desktop:build && npm --prefix desktop run dist",
-    "desktop:test": "vitest run --config desktop/vite.config.ts && node --test desktop/electron/test/*.test.cjs"
+    "desktop:test": "vitest run --config desktop/vite.config.ts && node --test desktop/electron/test/*.test.cjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",

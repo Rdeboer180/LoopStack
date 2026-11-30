@@ -5,6 +5,8 @@
 import type { Dataset } from './dataset';
 import { buildNightscoutDataset, type NsEntry, type NsProfile, type NsRaw, type NsStatus, type NsTreatment } from './nightscout';
 import { SYNTHETIC } from './synthetic';
+import { BANDS } from './ranges';
+import { computeSiteDays } from '@/lib/metrics/siteDay';
 
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
@@ -87,6 +89,17 @@ export function sampleRaw(): NsRaw {
     }
   }
 
+  // Pod changes about every 72 hours, the newest 2d 14h before "now" (the sample's Device life).
+  // The third day of each pod runs a little higher, so the Site day tile has something to read.
+  const pods: number[] = [];
+  for (let at = SAMPLE_NOW - 62 * 60 * MIN, k = 0; at > t0; k += 1) {
+    pods.push(at);
+    treatments.push({ created_at: new Date(at).toISOString(), eventType: 'Site Change' });
+    at -= (72 - Math.floor(rand(k * 41) * 6)) * 60 * MIN;
+  }
+  pods.reverse();
+  let pod = 0;
+
   // Glucose every 5 minutes: the day shape, meal rises, a Friday-afternoon low, and a slow drift.
   let walk = 0;
   for (let t = t0, i = 0; t < SAMPLE_NOW; t += 5 * MIN, i += 1) {
@@ -103,6 +116,9 @@ export function sampleRaw(): NsRaw {
       iob += x < 240 ? m.u * Math.max(0, 1 - x / 240) : 0;
     }
     if (dt.getDay() === 5 && h >= 14.5 && h < 18) g -= 40 * Math.sin(((h - 14.5) / 3.5) * Math.PI);
+    while (pod + 1 < pods.length && pods[pod + 1] <= t) pod += 1;
+    const podH = pods.length && pods[pod] <= t ? (t - pods[pod]) / (60 * MIN) : 0;
+    if (podH >= 48) g += Math.min(28, (podH - 48) * 1.4);
     walk = walk * 0.97 + (rand(i * 7 + 3) - 0.5) * 6;
     g = Math.round(Math.max(48, Math.min(330, g + walk)));
     // A few sensor gaps: warm-ups every 10 days.
@@ -114,6 +130,18 @@ export function sampleRaw(): NsRaw {
 
   cached = { site: 'sample', name: SYNTHETIC.PATIENT.name, fetchedAt: new Date(SAMPLE_NOW).toISOString(), entries, treatments, devicestatus, profiles: [profile()] };
   return cached;
+}
+
+/** Site day for the hand-written 14-day sample: its last 30 days of made-up history. */
+export function sampleSiteDay(): Dataset['SITE_DAY'] {
+  const raw = sampleRaw();
+  return computeSiteDays({
+    siteChanges: raw.treatments.filter((t) => t.eventType === 'Site Change').map((t) => Date.parse(t.created_at)),
+    glucose: raw.entries.map((e) => ({ at: e.date, mgdl: e.sgv })),
+    now: SAMPLE_NOW,
+    windowDays: 30,
+    band: { low: BANDS.low, high: BANDS.high },
+  });
 }
 
 const built = new Map<number, Dataset>();

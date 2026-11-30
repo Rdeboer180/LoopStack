@@ -30,6 +30,8 @@ import type { AgpProfile } from '@/lib/metrics/agp';
 import type { MealPanels } from '@/lib/metrics/mealPanels';
 import type { CorrectionOutcomes } from '@/lib/metrics/correctionOutcomes';
 import type { TempBasalUse } from '@/lib/metrics/tempBasalUse';
+import { computeSiteDays, type SiteDayReport } from '@/lib/metrics/siteDay';
+import { siteChangeTimes } from '@/lib/metrics/siteChanges';
 import type { LoopIobSample } from '@/lib/metabolism/iobAgreement';
 import {
   computeLoopMode,
@@ -218,6 +220,7 @@ function emptySnapshot(): DataSnapshot {
     mealPanels: emptyResult<MealPanels>(),
     correctionOutcomes: emptyResult<CorrectionOutcomes>(),
     tempBasalUse: emptyResult<TempBasalUse>(),
+    siteDay: emptyResult<SiteDayReport>(),
   };
 }
 
@@ -462,6 +465,20 @@ function buildSnapshot({ entries, treatments, devicestatus }: NsRaw, now: Date):
     treatmentWindowDays: MEAL_WINDOW_DAYS,
   });
 
+  // Site day: time in range by day of the pump site, over the last 30 days of
+  // site changes. Nightscout is the only source that carries them.
+  const siteChanges = siteChangeTimes(treatments);
+  const band = loadTargetRange();
+  const siteDay = siteChanges.length
+    ? computeSiteDays({
+        siteChanges,
+        glucose: glucose.map((g) => ({ at: Date.parse(g.iso), mgdl: g.mgdl })),
+        now: now.getTime(),
+        windowDays: 30,
+        band: { low: band.lowMgdl, high: band.highMgdl },
+      })
+    : null;
+
   return {
     ...emptySnapshot(),
     currentGlucose: current
@@ -599,6 +616,7 @@ function buildSnapshot({ entries, treatments, devicestatus }: NsRaw, now: Date):
     mealPanels: glucose.length ? freshResult(clinician.mealPanels, nowIso, 'computed') : emptyResult<MealPanels>(),
     correctionOutcomes: glucose.length ? freshResult(clinician.correctionOutcomes, nowIso, 'computed') : emptyResult<CorrectionOutcomes>(),
     // Null when the site carried no temp basals in the window.
+    siteDay: siteDay ? freshResult(siteDay, nowIso, 'computed') : emptyResult<SiteDayReport>(),
     tempBasalUse: clinician.tempBasalUse
       ? freshResult(clinician.tempBasalUse, nowIso, 'computed')
       : emptyResult<TempBasalUse>(),

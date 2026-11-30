@@ -12,7 +12,7 @@ import { encodeTransfer, parseTransfer } from '@/lib/tracking/transfer';
 import { openNextBuild } from '../data/intent';
 import { nextBuildBridge, briefFor } from '../data/nextBuild';
 import type { Go } from '../nav';
-import { ICheck, IChevron, IPlus, Segmented, useAnnounce } from '../ui/kit';
+import { CopyButton, ICheck, IChevron, IPlus, Reveal, Segmented, useAnnounce } from '../ui/kit';
 
 /** The confidence grade as the shared flag family: Readable green, Caveated amber, not enough data muted. */
 const CONF_FLAG = { good: 'on', limited: 'dose', unusable: 'muted' } as const;
@@ -25,7 +25,8 @@ const badgeSnapshot = () => badgeNow(SUGGESTIONS.map((s) => ({ id: s.id, ready: 
 export function Suggestions({ go }: { go: Go }) {
   const t = useTracked();
   const announce = useAnnounce();
-  const [tab, setTab] = useState<Tab>('building');
+  // Open on Ready when anything is ready: those are the readings you can act on (UX pass, Nov 25).
+  const [tab, setTab] = useState<Tab>(() => (SUGGESTIONS.some((s) => eligibleForBuild(s).ok && t.all[s.id]?.state !== 'dismissed' && t.all[s.id]?.state !== 'built') ? 'ready' : 'building'));
   const today = DATA.today;
 
   // Each visit records today's grade for everything you track: the confidence history.
@@ -169,7 +170,7 @@ function Card({ s, tracked, t, today, announce }: { s: Suggestion; tracked: Trac
         </div>
       </div>
       {!gate.ok && <span className="caption gate-note">Not for the next build yet: {gate.reason.charAt(0).toLowerCase() + gate.reason.slice(1)}</span>}
-      {open && (
+      <Reveal open={open}>
         <div className="sugg-detail stack-8">
           <dl className="sugg-facts">
             <div><dt className="caption">On file</dt><dd className="strong">{fmtValue(s, s.current)}</dd></div>
@@ -191,7 +192,7 @@ function Card({ s, tracked, t, today, announce }: { s: Suggestion; tracked: Trac
             : <p className="caption">In your next build this updates the favorite’s absorption time in Loop; you still pick the favorite and confirm every carb entry on the phone.</p>}
           {tracked?.state !== 'staged' && <div><button type="button" className="text-btn" onClick={() => t.dismiss(s.id, today)}>Hide this suggestion</button></div>}
         </div>
-      )}
+      </Reveal>
     </li>
   );
 }
@@ -205,12 +206,7 @@ export function ShareData({ tracked, announce }: { tracked: Record<string, Track
   const say = (m: string, error = false) => { setNote({ text: m, error }); announce(m); };
   const items = toPortable(tracked);
   const kind = DATA.source === 'synthetic' ? 'sample' : 'real';
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(encodeTransfer(items, DATA.source === 'synthetic' ? 'Sample patient' : 'Your Nightscout', DATA.today, kind));
-      say(`Copied ${items.length} ${items.length === 1 ? 'item' : 'items'} with their confidence history.`);
-    } catch { say('Copying isn’t available here.', true); }
-  };
+
   const doImport = () => {
     const p = parseTransfer(text);
     if (!p.ok) { say(p.error, true); return; }
@@ -224,7 +220,7 @@ export function ShareData({ tracked, announce }: { tracked: Record<string, Track
     <div className="stack-8">
       <h3 className="label">Move between devices</h3>
       <div className="row wrap" role="group" aria-label="Move your tracking between devices">
-        <button type="button" className="quiet-btn" disabled={!items.length} onClick={copy}>Copy confidence data</button>
+        <CopyButton disabled={!items.length} text={() => encodeTransfer(items, DATA.source === 'synthetic' ? 'Sample patient' : 'Your Nightscout', DATA.today, kind)} label="Copy confidence data" copiedLabel={`Copied ${items.length} ${items.length === 1 ? 'item' : 'items'}`} />
         <button type="button" className="quiet-btn" aria-expanded={open} aria-controls="share-paste" onClick={() => setOpen((v) => !v)}>Paste from another device</button>
       </div>
       {!items.length && <span className="caption">Copy needs something tracked first. Track a suggestion to start its confidence history.</span>}

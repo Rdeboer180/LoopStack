@@ -1,6 +1,6 @@
 /* Glance: the top component on the phone home and the desktop dashboard, one stylesheet for both. Tokens only (COL-1); data on solid ground (GLASS-1).
    Motion is the house ease-out, 400ms cubic-bezier(0.2, 0.8, 0, 1). */
-.glance { --gl-ease: cubic-bezier(0.2, 0.8, 0, 1); container-type: inline-size; position: relative; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); border-radius: 28px; background: var(--surface-1); border: 1px solid var(--ink-200); overflow: hidden; }
+.glance { --gl-ease: var(--ease-out); container-type: inline-size; position: relative; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); border-radius: 28px; background: var(--surface-1); border: 1px solid var(--ink-200); overflow: hidden; }
 
 /* Reading: a 2px line along the top edge; values stay, dimmed. */
 .gl-progress { position: absolute; inset: 0 0 auto 0; height: 2px; }

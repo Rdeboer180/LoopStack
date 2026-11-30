@@ -99,3 +99,30 @@ test('repository context includes commit titles and dates, never bodies or extra
   assert.ok(!JSON.stringify(summary).includes('Private body'));
   assert.ok(!JSON.stringify(summary).includes('private-extra'));
 });
+
+test('build status reads both build workflows, newest first, and nothing else', () => {
+  const { buildRuns } = require('../github.cjs');
+  const r = (path, created_at) => ({ path, created_at });
+  const out = buildRuns([
+    r('.github/workflows/build_loop.yml', '2026-10-05T14:17:29Z'),
+    r('.github/workflows/validate_secrets.yml', '2026-11-21T00:00:00Z'),
+    r('.github/workflows/build_loop_auto.yml', '2026-11-20T21:02:06Z'),
+    r('.github/workflows/build_loop_auto.yml@refs/heads/main', '2026-10-23T20:40:49Z'),
+  ]);
+  assert.deepEqual(out.map((x) => x.created_at), ['2026-11-20T21:02:06Z', '2026-10-23T20:40:49Z', '2026-10-05T14:17:29Z']);
+});
+
+test('a failed build names the step and GitHub’s error, not the exit code', () => {
+  const { failureFrom } = require('../github.cjs');
+  const jobs = [
+    { name: 'Build', conclusion: 'skipped', steps: [] },
+    { name: 'Check certificates / Validate / Fastlane', conclusion: 'failure', steps: [{ name: 'Run actions/checkout@v5', conclusion: 'success' }, { name: 'Validate Fastlane Secrets', conclusion: 'failure' }] },
+  ];
+  const notes = [
+    { annotation_level: 'failure', message: 'Process completed with exit code 2.' },
+    { annotation_level: 'failure', message: '❗️ Verify that the latest developer program license agreement has been accepted.' },
+  ];
+  assert.deepEqual(failureFrom(jobs, notes), { job: 'Check certificates / Validate / Fastlane', step: 'Validate Fastlane Secrets', message: '❗️ Verify that the latest developer program license agreement has been accepted.' });
+  assert.deepEqual(failureFrom(jobs, []), { job: 'Check certificates / Validate / Fastlane', step: 'Validate Fastlane Secrets', message: null });
+  assert.equal(failureFrom([{ conclusion: 'success' }], notes), null);
+});

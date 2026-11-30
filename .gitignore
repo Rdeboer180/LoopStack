@@ -28,3 +28,7 @@ desktop/node_modules/
 desktop/dist/
 desktop/dist-web/
 desktop/release/
+
+# Built widget extensions.
+widget/mac/build/
+widget/mac/LoopStackWidgetMac.xcodeproj/

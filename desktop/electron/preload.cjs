@@ -51,9 +51,22 @@ contextBridge.exposeInMainWorld('loopstack', Object.freeze({
     preview: (input) => ipcRenderer.invoke('next:preview', { items: Array.isArray(input?.items) ? input.items : [] }),
     commit: (input) => ipcRenderer.invoke('next:commit', { items: Array.isArray(input?.items) ? input.items : [], reviewed: input?.reviewed === true, confirmDosing: input?.confirmDosing === true }),
   }),
+  // AI connection: connect an assistant to LoopStack's MCP server (aiconnect.cjs).
+  aiConnect: Object.freeze({
+    status: (id) => ipcRenderer.invoke('aiconn:status', String(id ?? '')),
+    connect: (id) => ipcRenderer.invoke('aiconn:connect', String(id ?? '')),
+    disconnect: (id) => ipcRenderer.invoke('aiconn:disconnect', String(id ?? '')),
+    setAccess: (next) => ipcRenderer.invoke('aiconn:access', next && typeof next === 'object' ? { ...next } : {}),
+    saveSnapshot: (snap) => ipcRenderer.invoke('aiconn:snapshot', snap),
+    takeInbox: () => ipcRenderer.invoke('aiconn:inbox'),
+  }),
   buildNotes: Object.freeze({
     save: (input) => ipcRenderer.invoke('buildnotes:save', { scope: String(input?.scope ?? ''), items: Array.isArray(input?.items) ? input.items : [], brief: typeof input?.brief === 'string' ? input.brief : undefined }),
-    paths: () => ipcRenderer.invoke('buildnotes:paths'),
+  }),
+  // The Mac widget (widget.cjs): the page sends the snapshot it already shows; nothing comes back but ok.
+  widget: Object.freeze({
+    write: (snap) => ipcRenderer.invoke('widget:write', snap && typeof snap === 'object' ? snap : {}),
+    status: () => ipcRenderer.invoke('widget:status'),
   }),
   sync: Object.freeze({
     config: () => ipcRenderer.invoke('sync:config'),

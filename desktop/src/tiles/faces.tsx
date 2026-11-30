@@ -17,6 +17,7 @@ import {
 import { daysLeft, useLoopBuild } from '../data/loopBuild';
 import { FavoriteFoodsDetail, FavoriteFoodsGlance } from './FavoriteFoods';
 import { DailyGlucoseDetail, DailyGlucoseGlance } from './DailyGlucose';
+import { SiteDayDetail, SiteDayGlance } from './SiteDay';
 import { CareThreadDetail, CareThreadGlance } from './CareTeam';
 import { WhatLoopDidDetail as WhatLoopDidPatternsDetail, WhatLoopDidGlance as WhatLoopDidPatternsGlance } from './WhatLoopDid';
 import { HourEvidence, ReviewQueue } from './HourEvidence';
@@ -29,7 +30,8 @@ import { BANDS, isStandard, rangeText } from '../data/ranges';
 import { nowStatus } from '../data/glucoseNow';
 import { DeltaChip } from '../ui/DeltaChip';
 import { DayPicker, dayPickIndex, dayPickName, dayPickOf, downloadCsv, FocusBar, inPick, type DayPick, type FocusView } from '../ui/Focus';
-import { Chip, Fit, IBell, LoopPill, Num, Ring, Segmented, useAnnounce } from '../ui/kit';
+import { Chip, Fit, IBell, LoopPill, Num, Reveal, Ring, Segmented, useAnnounce } from '../ui/kit';
+import { leaveTile } from '../ui/expand';
 
 export interface FaceProps {
   route: Route;
@@ -196,7 +198,7 @@ function HeadsUpsGlance({ go, h }: FaceProps) {
     <div className="face">
       <HeadsUpCard />
       {h > 1 && <p className="small">{DATA.source === 'synthetic' ? 'Hourly patterns from up to 12 weeks.' : 'Nightscout history · Hourly patterns from up to 12 weeks.'}</p>}
-      <button type="button" className="text-btn" onClick={() => go({ tile: 'hour-evidence', evidence: { weekday: HEADS_UP?.weekday ?? DAY.weekday, hour: HEADS_UP?.stretch[0] ?? 12 } })}>{HEADS_UP ? 'Inspect those hours' : 'Explore weekday hours'}</button>
+      <button type="button" className="text-btn" onClick={(e) => leaveTile(e.currentTarget, () => go({ tile: 'hour-evidence', evidence: { weekday: HEADS_UP?.weekday ?? DAY.weekday, hour: HEADS_UP?.stretch[0] ?? 12 } }))}>{HEADS_UP ? 'Inspect those hours' : 'Explore weekday hours'}</button>
     </div>
   );
 }
@@ -209,8 +211,8 @@ function HeadsUpsDetail({ go }: FaceProps) {
         <HeadsUpCard />
         {/* The day's chart lives in the day tracker; this view says what and when, then goes there. */}
         <div className="row wrap">
-          <button type="button" className="quiet-btn" onClick={() => go({ tile: 'day-tracker' })}>See the average {DAY.name} in the day tracker</button>
-          <button type="button" className="text-btn" onClick={() => go({ tile: 'hour-evidence' })}>Check the hours behind it</button>
+          <button type="button" className="quiet-btn" onClick={(e) => leaveTile(e.currentTarget, () => go({ tile: 'day-tracker' }))}>See the average {DAY.name} in the day tracker</button>
+          <button type="button" className="text-btn" onClick={(e) => leaveTile(e.currentTarget, () => go({ tile: 'hour-evidence' }))}>Check the hours behind it</button>
         </div>
       </section>
       <aside className="panel stack-12" aria-label="How heads-ups work">
@@ -471,7 +473,7 @@ export function WhatLoopDidExplorer({ route, go, clinician = false }: { route: R
         <button type="button" className="quiet-btn" aria-expanded={drill} aria-controls="drill" onClick={() => setDrill((d) => !d)}>
           {drill ? `Hide the ${part.many}` : `See ${rangeLabel(a, b)}, ${part.one} by ${part.one}`}
         </button>
-        {drill && (
+        <Reveal open={drill}>
           <div id="drill" className="stack-12">
             <Fit className="drill-fit">{({ w }) => <MorningsChart from={a} to={b} W={w} label={morningLabel} />}</Fit>
             {g ? (
@@ -480,7 +482,7 @@ export function WhatLoopDidExplorer({ route, go, clinician = false }: { route: R
               <p className="small">Glucose for each {part.one} at {hourName(a)} isn’t in this sample, so there’s nothing to set alongside.</p>
             )}
           </div>
-        )}
+        </Reveal>
         {!clinician && DATA.source === 'synthetic' && (
           <div className="stack-4 evenings">
             <span className="label">Evenings</span>
@@ -854,6 +856,7 @@ export const FACES: Record<TileKind, { Glance: (p: FaceProps) => ReactNode; Deta
   'key-numbers': { Glance: KeyNumbersGlance, Detail: KeyNumbersDetail },
   'hour-by-hour': { Glance: HourByHourGlance, Detail: HourByHourDetail },
   'device-life': { Glance: DeviceLifeGlance, Detail: DeviceLifeDetail },
+  'site-day': { Glance: SiteDayGlance, Detail: SiteDayDetail },
   'care-thread': { Glance: CareThreadGlance, Detail: CareThreadDetail },
   meals: { Glance: FavoriteFoodsGlance, Detail: FavoriteFoodsDetail },
   'daily-glucose': { Glance: DailyGlucoseGlance, Detail: DailyGlucoseDetail },

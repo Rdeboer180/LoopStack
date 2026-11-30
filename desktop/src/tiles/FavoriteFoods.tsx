@@ -18,13 +18,14 @@ import { favoritesBridge } from '../data/favorites';
 import { openFood, takeFood } from '../data/intent';
 import { BANDS, rangeText } from '../data/ranges';
 import { curveBands, dur, WINDOW_MIN, type CurveBand, type MealGroup, type MealOutcome, type MealResponse } from '../data/meals';
-import { Fit, IChevron, IPlus, Segmented, TileSelect, useAnnounce } from '../ui/kit';
+import { Fit, IBack, IChevron, IPlus, Segmented, TileSelect, useAnnounce } from '../ui/kit';
 import { NoteButton } from '../ui/NoteComposer';
 import { mealAnchor, mealSnapshot } from '../data/noteAnchors';
 import { LoopFavorites } from './AddFavorite';
 import type { FaceProps } from './faces';
 import './favoritefoods.css';
 import { WD, WD_SHORT, weekdayRows, weekdayTrend, type WeekdayHours } from '../data/mealWeekday';
+import { expandFrom, morphInTile, vtName } from '../ui/expand';
 
 /** How a weekday's hours run on any food, from the weekday grid (the same one Weekday by hour reads). */
 const gridHours: WeekdayHours = (wd, h) => { const c = DATA.WEEKDAY_GRID.days[wd]?.hours[h]; return c ? { lowPct: c.lowPct, highPct: c.highPct } : null; };
@@ -408,26 +409,199 @@ export function glanceLayout(tileW: number, total: number, more: boolean, tileH 
   return { cols: full ? 4 : 2, shown: more ? total : Math.min(total, limit), hidden: Math.max(0, total - limit) };
 }
 
+// ------------------------------------------------------------ the home tile: pick a card, it grows in place (Nov 26)
+
+/** The food peeked on the home tile when More details opened its page, so Back lands on the same peek. Read once. */
+let peekBack: string | null = null;
+const takePeekBack = () => { const f = peekBack; window.setTimeout(() => { peekBack = null; }, 0); return f; };
+
+/** The page's scroller. The detail places a food's card near the top only when its row sits low. */
+const scroller = () => document.getElementById('main');
+/** On the full page, bring a food into view: its open breakdown at the top, just under the pinned way back (More details is a page for that one food), else its card's row. */
+function placeFood(name: string) {
+  const sc = scroller();
+  const at = document.querySelector('.ff-expand:not(.closing)') ?? document.getElementById(`ff-card-${foodId(name)}`);
+  if (!sc || !at) return;
+  const top = at.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+  // 84: the pinned band (24 page padding + 44 pill + the 16 page gap), so the panel starts right under it.
+  sc.scrollTop = Math.max(0, top - 84);
+}
+
+/** Whether `el` is wholly inside `box`'s visible area (only those recede on their own; the rest fade with the tile). */
+const inView = (el: Element, box: Element) => { const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return a.top >= b.top - 1 && a.bottom <= b.bottom + 1; };
+const CARD_PARTS = ['.ff-card', '.ff-card-name', '.ff-card-chart'] as const;
+const PEEK_PARTS = ['.ff-peek', '.ff-peek-title', '.ff-peek-chart'] as const;
+const MORPH_NAMES = ['ff-card', 'ff-name', 'ff-chart'] as const;
+const nameParts = (root: Element | null, parts: readonly string[], on: boolean) =>
+  parts.forEach((sel, i) => vtName(root?.matches(sel) ? root : root?.querySelector(sel) ?? null, on ? MORPH_NAMES[i] : ''));
+/** The pressed card's own surface and edge (a tracked card is green), for the morphing box to start or end on. */
+const cardSurface = (card: Element | null) => {
+  const root = document.documentElement.style;
+  if (!card) { root.removeProperty('--ff-card-bg'); root.removeProperty('--ff-card-edge'); return; }
+  const cs = getComputedStyle(card);
+  root.setProperty('--ff-card-bg', cs.backgroundColor);
+  root.setProperty('--ff-card-edge', cs.borderTopColor);
+};
+/** How many of the peek's parts travel: its chart only while wholly in view in the scrolled body. A named piece
+ *  escapes its scroller's clip during a morph, so a chart scrolled out of sight stays home inside the peek. */
+const peekReach = (peekEl: Element | null) => {
+  const chart = peekEl?.querySelector('.ff-peek-chart'), body = peekEl?.querySelector('.ff-peek-body');
+  return chart && body && inView(chart, body) ? 3 : 2;
+};
+
 export function FavoriteFoodsGlance({ go, w, h }: FaceProps) {
   const { groups, by, setBy } = useLedger();
   const [more, setMore] = useState(false);
+  const [peek, setPeek] = useState<string | null>(() => takePeekBack());
+  const box = useRef<HTMLDivElement>(null);
+  const gridScroll = useRef(0);
   if (!groups.length) return <div className="face"><p className="small">No named meals with enough CGM readings after them in the last {MEALS.days} days. Favorites and food types you use in Loop show up here.</p></div>;
   const { cols, shown, hidden } = glanceLayout(w, groups.length, more, h);
+  const peeked = peek ? groups.find((g) => g.name === peek) ?? null : null;
+
+  // The card you press grows into the whole tile; the other cards step back first.
+  const open = (g: MealGroup, card: Element | null) => {
+    const el = box.current;
+    if (!el || !card) { setPeek(g.name); return; }
+    card.scrollIntoView({ block: 'nearest' });
+    gridScroll.current = el.scrollTop;
+    const sibs = [...el.querySelectorAll('.ff-card')].filter((c) => c !== card && inView(c, el));
+    let peekEl: Element | null = null;
+    morphInTile(() => setPeek(g.name), {
+      back: false,
+      before: () => { cardSurface(card); nameParts(card, CARD_PARTS, true); sibs.forEach((c, i) => vtName(c, `ff-sib-${i}`, 'ff-sib')); },
+      after: () => {
+        nameParts(card, CARD_PARTS, false); sibs.forEach((c) => vtName(c, ''));
+        el.scrollTop = 0;
+        peekEl = el.querySelector('.ff-peek');
+        nameParts(peekEl, PEEK_PARTS.slice(0, peekReach(peekEl)), true);
+      },
+      done: () => { cardSurface(null); nameParts(peekEl, PEEK_PARTS, false); (el.querySelector('.ff-peek-back') as HTMLElement | null)?.focus({ preventScroll: true }); },
+    });
+  };
+  // And shrinks back into its own card; the others settle in around it.
+  const close = () => {
+    const el = box.current;
+    const name = peek;
+    if (!el || !name) { setPeek(null); return; }
+    const hiddenNow = groups.findIndex((g) => g.name === name) >= glanceLayout(w, groups.length, false, h).shown;
+    const peekEl = el.querySelector('.ff-peek');
+    const reach = peekReach(peekEl);
+    let card: HTMLElement | null = null;
+    let sibs: Element[] = [];
+    morphInTile(() => { setPeek(null); if (hiddenNow) setMore(true); }, {
+      back: true,
+      before: () => nameParts(peekEl, PEEK_PARTS.slice(0, reach), true),
+      after: () => {
+        nameParts(peekEl, PEEK_PARTS, false);
+        el.scrollTop = gridScroll.current;
+        card = document.getElementById(`ffg-${foodId(name)}`);
+        card?.scrollIntoView({ block: 'nearest' });
+        cardSurface(card);
+        nameParts(card, CARD_PARTS.slice(0, reach), true);
+        sibs = [...el.querySelectorAll('.ff-card')].filter((c) => c !== card && inView(c, el));
+        sibs.forEach((c, i) => vtName(c, `ff-sib-${i}`, 'ff-sib'));
+      },
+      done: () => { cardSurface(null); nameParts(card, CARD_PARTS, false); sibs.forEach((c) => vtName(c, '')); card?.focus({ preventScroll: true }); },
+    });
+  };
+  // More details: the peek grows again, into this food's breakdown on the full page. Its name, and its
+  // chart when in view, travel on their own; Back shrinks the breakdown into the same peek.
+  const details = (g: MealGroup) => {
+    openFood(g.name);
+    peekBack = g.name;
+    const panel = '.ff-expand:not(.closing)';
+    const peekEl = box.current?.querySelector('.ff-peek') ?? null;
+    const title = { from: '.ff-peek .ff-peek-title', to: `${panel} .ff-title`, text: true };
+    expandFrom(peekEl, '.ff-peek', () => go({ tile: 'meals' }), {
+      into: `${panel} .ff-expand-inner`,
+      carry: peekReach(peekEl) === 3 ? [{ from: '.ff-peek .ff-peek-chart', to: `${panel} .ff-focus-grid .fit` }, title] : [title],
+      focusBack: '.ff-peek .ff-peek-more',
+      settle: () => placeFood(g.name),
+    });
+  };
+
   return (
-    <div className="face ff-glance">
-      <div className="row between wrap ff-head">
-        <span className="caption">{groups.length} {groups.length === 1 ? 'food' : 'foods'} · last {MEALS.days} days · pick one for more</span>
-        <SortControl by={by} onChange={setBy} />
-        <OutcomeKey />
-      </div>
-      {/* A card shows only the most recent time; picking it opens the full page with that food focused. */}
-      <CardGrid groups={groups.slice(0, shown)} cols={cols} idPrefix="ffg" label="Favorite foods" panel={() => null} onPick={(g) => { openFood(g.name); go({ tile: 'meals' }); }} />
-      {hidden > 0 && (
-        <button type="button" className="text-btn ff-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
-          {more ? 'Show less' : `Show ${hidden} more`} <span className="ff-more-chev" aria-hidden="true"><IChevron /></span>
-        </button>
-      )}
+    <div ref={box} className={`face ff-glance${peeked ? ' peeking' : ''}`}>
+      {peeked ? <FoodPeek g={peeked} onBack={close} onMore={() => details(peeked)} /> : <>
+        <div className="row between wrap ff-head">
+          <span className="caption">{groups.length} {groups.length === 1 ? 'food' : 'foods'} · last {MEALS.days} days · pick one for more</span>
+          <SortControl by={by} onChange={setBy} />
+          <OutcomeKey />
+        </div>
+        {/* A card shows only the most recent time; picking it grows it across the tile. */}
+        <CardGrid groups={groups.slice(0, shown)} cols={cols} idPrefix="ffg" label="Favorite foods" panel={() => null} onPick={open} />
+        {hidden > 0 && (
+          <button type="button" className="text-btn ff-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+            {more ? 'Show less' : `Show ${hidden} more`} <span className="ff-more-chev" aria-hidden="true"><IChevron /></span>
+          </button>
+        )}
+      </>}
     </div>
+  );
+}
+
+/**
+ * One food across the whole tile (board call, Nov 26): the top of its full breakdown. The last time over
+ * the usual curve, the three numbers that describe it, its last ten times and the weekday read, all in the
+ * tile: the body scrolls inside it (Minsang Choi's call), with More details kept for the full page.
+ * Observations only.
+ */
+function FoodPeek({ g, onBack, onMore }: { g: MealGroup; onBack: () => void; onMore: () => void }) {
+  const [emoji, label] = split(g.name);
+  const { tracked } = useFoodTracking(g);
+  const meals = MEALS.recent.filter((m) => m.name === g.name);
+  const shown = scopeMeals(meals, 'all');
+  const last = shown[0] ?? null;
+  const st = scopeStats(shown);
+  const entered = last ? last.enteredMin : st.enteredMin;
+  const observed = last ? last.observedMin : st.observedMin;
+  const delta = durationDelta(st.enteredMin, st.observedMin);
+  // The body scrolls inside the tile. A soft edge shows only on a side that has more to scroll to.
+  const body = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState<'' | ' above' | ' below' | ' above below'>('');
+  useLayoutEffect(() => {
+    const el = body.current;
+    if (!el) return;
+    const fit = () => {
+      const above = el.scrollTop > 1;
+      const below = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+      setEdge(above && below ? ' above below' : above ? ' above' : below ? ' below' : '');
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    [...el.children].forEach((c) => ro.observe(c));
+    el.addEventListener('scroll', fit, { passive: true });
+    return () => { ro.disconnect(); el.removeEventListener('scroll', fit); };
+  }, []);
+  const titleId = `ff-peek-${foodId(g.name)}`;
+  return (
+    <section className="ff-peek" aria-labelledby={titleId}
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onBack(); } }}>
+      <div className="ff-peek-head">
+        <button type="button" className="back-btn ff-peek-back" onClick={onBack}><IBack /> All foods</button>
+        <h3 id={titleId} className="ff-peek-title strong"><span aria-hidden="true">{emoji}</span>{label}</h3>
+        {tracked && <span className="ff-tracked caption">Tracking</span>}
+        <span className="ff-peek-dots"><LastTimes meals={meals} /></span>
+      </div>
+      <div ref={body} className={`ff-peek-body${edge}`} tabIndex={0} role="region" aria-label={`${label} breakdown`}>
+        {last ? <span className="caption ff-peek-last">Last time, <b className="strong">{last.when}</b>: {effectOf(last)}</span> : <span className="caption">No readings after it yet</span>}
+        <div className="ff-peek-grid">
+          {last && <Fit className="ff-peek-chart">{({ w, h: ch }) => <FoodChart meals={shown} highlight={last} W={w} H={ch} span={durationSpan(entered, observed)} entered={entered} observed={observed} />}</Fit>}
+          <div className="ff-peek-stats">
+            <span><span className="caption">Absorbed in, Loop’s count</span><span className="ff-peek-val"><b>{st.observedMin == null ? '—' : dur(st.observedMin)}</b><span className="caption">median of {st.n} · {dur(st.enteredMin)} entered{delta && delta.min !== 0 ? ` · ${delta.text}` : ''}</span></span></span>
+            <span><span className="caption">Rise</span><span className="ff-peek-val"><b>+{st.rise ?? '—'}</b><span className="caption">mg/dL at {dur(st.peakAfterMin)}, median of {st.n}</span></span></span>
+            <span><span className="caption">Afterwards, all {st.n} times</span><span className="ff-peek-val"><b className="ff-dd-out">{outcomesLine(st.outcomes)}</b></span></span>
+          </div>
+        </div>
+        <ByWeekday meals={meals} name={g.name} />
+      </div>
+      <div className="ff-peek-foot">
+        <span className="caption">{g.n} {g.n === 1 ? 'time' : 'times'} in {MEALS.days} days</span>
+        <button type="button" className="quiet-btn ff-peek-more" onClick={onMore} aria-label={`More details on ${label}`}>More details <IChevron /></button>
+      </div>
+    </section>
   );
 }
 
@@ -531,7 +705,7 @@ function LastTimes({ meals }: { meals: readonly MealResponse[] }) {
 }
 
 /** One favorite as a card: what it is, how often, how it went, and whether it's tracked. */
-function FoodCard({ g, open, onToggle, id }: { g: MealGroup; open: boolean; onToggle: () => void; id: string }) {
+function FoodCard({ g, open, onToggle, id }: { g: MealGroup; open: boolean; onToggle: (e?: { currentTarget: Element }) => void; id: string }) {
   const [emoji, label] = split(g.name);
   const { tracked } = useFoodTracking(g);
   const meals = MEALS.recent.filter((m) => m.name === g.name);
@@ -593,15 +767,21 @@ function useColumns(max: number, minCard: number) {
  * last card of its row, full width, so everything below moves down; it opens
  * and folds with an animation, and Escape closes it.
  */
-function CardGrid({ groups, max = 6, minCard = 168, cols: fixed, idPrefix, label, panel, onPick, initialOpen = null }: { groups: MealGroup[]; max?: number; minCard?: number; cols?: number; idPrefix: string; label: string; panel: (g: MealGroup, close: () => void) => ReactNode;
+function CardGrid({ groups, max = 6, minCard = 168, cols: fixed, idPrefix, label, panel, onPick, initialOpen = null, onOpen }: { groups: MealGroup[]; max?: number; minCard?: number; cols?: number; idPrefix: string; label: string; panel: (g: MealGroup, close: () => void) => ReactNode;
   /** Instead of opening a panel in place, hand the picked food to the caller (the home card opens the full page). */
-  onPick?: (g: MealGroup) => void;
-  /** A food to open when the grid first draws. */
-  initialOpen?: string | null }) {
+  /** A pick that leaves the tile; `from` is the card pressed, so the tile can morph into the detail. */
+  onPick?: (g: MealGroup, from: Element | null) => void;
+  /** A food to open when the grid first draws. It's drawn open from the first frame: the home tile's morph grows into it. */
+  initialOpen?: string | null;
+  /** Told whenever the open food changes. */
+  onOpen?: (name: string | null) => void }) {
   // A fixed column count (the widget) or as many as fit (the full page).
   const [ref, fit] = useColumns(fixed ?? max, fixed ? 1 : minCard);
   const cols = fixed ?? fit;
-  const [open, setOpen] = useState<string | null>(initialOpen);
+  const [open, setOpenState] = useState<string | null>(initialOpen);
+  const setOpen = (n: string | null) => { setOpenState(n); setInstant(false); onOpen?.(n); };
+  // Arrived with a food open (More details on the home tile): no fold-open, the morph is the opening.
+  const [instant, setInstant] = useState(initialOpen != null);
   const [closing, setClosing] = useState<{ name: string; row: number } | null>(null);
   const panelRef = useRef<HTMLLIElement>(null);
   const cardId = (name: string) => `${idPrefix}-${foodId(name)}`;
@@ -626,7 +806,8 @@ function CardGrid({ groups, max = 6, minCard = 168, cols: fixed, idPrefix, label
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', onKey);
-    const id = window.setTimeout(() => panelRef.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 340);
+    // A food opened here scrolls its panel into view once it has folded open; one that arrived open was placed already.
+    const id = instant ? 0 : window.setTimeout(() => panelRef.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 340);
     return () => { window.removeEventListener('keydown', onKey); window.clearTimeout(id); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, row]);
@@ -636,12 +817,12 @@ function CardGrid({ groups, max = 6, minCard = 168, cols: fixed, idPrefix, label
   const notch = (name: string) => ({ '--notch': `${(((groups.findIndex((g) => g.name === name) % cols) + 0.5) / cols) * 100}%` }) as CSSProperties;
   const items: ReactNode[] = [];
   groups.forEach((g, i) => {
-    items.push(<FoodCard key={g.name} id={cardId(g.name)} g={g} open={g.name === open} onToggle={() => (onPick ? onPick(g) : toggle(g.name))} />);
+    items.push(<FoodCard key={g.name} id={cardId(g.name)} g={g} open={g.name === open} onToggle={(e) => (onPick ? onPick(g, e?.currentTarget ?? null) : toggle(g.name))} />);
     if (!(i % cols === cols - 1 || i === groups.length - 1)) return;
     const r = Math.floor(i / cols);
     if (openGroup && r === row) {
       items.push(
-        <li key={`panel-${r}`} ref={panelRef} className="ff-expand" style={notch(openGroup.name)} role="region" aria-label={`${split(openGroup.name)[1]}, details`}>
+        <li key={`panel-${r}`} ref={panelRef} className={`ff-expand${instant ? ' instant' : ''}`} style={notch(openGroup.name)} role="region" aria-label={`${split(openGroup.name)[1]}, details`}>
           <div key={openGroup.name} className="ff-swap">{panel(openGroup, () => close())}</div>
         </li>,
       );
@@ -689,7 +870,9 @@ function Breakdown({ g, scale, onClose }: { g: MealGroup; scale: number; onClose
 export function FavoriteFoodsDetail() {
   const { groups, unnamed, scale, by, setBy } = useLedger();
   const [initial] = useState(() => takeFood());
-  useEffect(() => { if (initial) requestAnimationFrame(() => document.getElementById(`ff-card-${foodId(initial)}`)?.scrollIntoView({ block: 'start' })); }, [initial]);
+  // Came from the home tile's peek: Back lands on whichever food is open here when you leave.
+  const [fromPeek] = useState(() => peekBack != null);
+  useLayoutEffect(() => { if (initial) placeFood(initial); }, [initial]);
   if (!groups.length) return <p className="small">No named meals with enough CGM readings after them in the last {MEALS.days} days.</p>;
   return (
     <div className="ff">
@@ -698,7 +881,7 @@ export function FavoriteFoodsDetail() {
         <SortControl by={by} onChange={setBy} />
         <OutcomeKey />
       </div>
-      <CardGrid groups={groups} max={6} minCard={168} idPrefix="ff-card" label="Favorite foods" initialOpen={initial} panel={(g, close) => <Breakdown g={g} scale={scale} onClose={close} />} />
+      <CardGrid groups={groups} max={6} minCard={168} idPrefix="ff-card" label="Favorite foods" initialOpen={initial} onOpen={fromPeek ? (n) => { peekBack = n; } : undefined} panel={(g, close) => <Breakdown g={g} scale={scale} onClose={close} />} />
     </div>
   );
 }

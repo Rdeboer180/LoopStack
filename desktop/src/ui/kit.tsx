@@ -5,7 +5,7 @@ import {
   createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import type { HourState } from '../data/current';
+import { onDatasetChange, type HourState } from '../data/current';
 
 // ------------------------------------------------------------ icons
 
@@ -215,11 +215,16 @@ export function Menu({ label, items, note, buttonClass = 'icon-btn', children }:
   // panel with hidden overflow can never clip it. It flips left or up when it would leave the window.
   const [pos, setPos] = useState<CSSProperties | null>(null);
 
+  // Closing plays a short fade (--dur-fast, ease-in) before the menu leaves the page.
+  const [leaving, setLeaving] = useState(false);
+  const leaveTimer = useRef(0);
   const close = useCallback((focus = true) => {
-    setOpen(false);
-    setPos(null);
+    setLeaving(true);
+    window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = window.setTimeout(() => { setOpen(false); setPos(null); setLeaving(false); }, 120);
     if (focus) btn.current?.focus();
   }, []);
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
 
   const place = useCallback(() => {
     if (!menu.current || !btn.current) return;
@@ -228,7 +233,7 @@ export function Menu({ label, items, note, buttonClass = 'icon-btn', children }:
     const h = menu.current.offsetHeight;
     const left = r.left + w > window.innerWidth - 8 ? Math.max(8, r.right - w) : r.left;
     const top = r.bottom + 4 + h > window.innerHeight - 8 && r.top - 4 - h > 8 ? r.top - 4 - h : r.bottom + 4;
-    setPos({ position: 'fixed', top, left, right: 'auto' });
+    setPos({ position: 'fixed', top, left, right: 'auto', transformOrigin: `${left === r.left ? 'left' : 'right'} ${top < r.top ? 'bottom' : 'top'}`, ['--menu-dy' as string]: top < r.top ? '4px' : '-4px' });
   }, []);
 
   useLayoutEffect(() => { if (open) place(); }, [open, place]);
@@ -269,15 +274,15 @@ export function Menu({ label, items, note, buttonClass = 'icon-btn', children }:
         className={buttonClass}
         aria-label={label}
         aria-haspopup="menu"
-        aria-expanded={open}
+        aria-expanded={open && !leaving}
         aria-controls={open ? id : undefined}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => { if (open && !leaving) close(false); else { window.clearTimeout(leaveTimer.current); setLeaving(false); setOpen(true); } }}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); setOpen(true); } }}
       >
         {children}
       </button>
       {open && createPortal(
-        <div ref={menu} id={id} role="menu" aria-label={label} className="menu glass" style={pos ?? { position: 'fixed', top: 0, left: 0, visibility: 'hidden' }} onKeyDown={onKey}>
+        <div ref={menu} id={id} role="menu" aria-label={label} className={`menu glass${leaving ? ' leaving' : ''}`} style={pos ?? { position: 'fixed', top: 0, left: 0, visibility: 'hidden' }} onKeyDown={onKey}>
           {items.map((it) => (
             <button
               key={it.label}
@@ -328,40 +333,101 @@ export function TileSelect<T extends string>({ label, value, options, onChange }
 
 // ------------------------------------------------------------ numbers and live status (reference pass, Nov 22)
 
+/** What each figure showed before the dataset last changed, so a new period tweens it from there. */
+const lastShown = new Map<string, number>();
+/** When the dataset last changed (a new period, or Read again): the app remounts, and the figures that
+ *  mount right after it tween from what they showed instead of appearing at the new value. */
+let datasetChangedAt = -Infinity;
+/** The figures as they were the moment the dataset changed (read on remount; the live map moves on). */
+let beforeChange = new Map<string, number>();
+onDatasetChange(() => { datasetChangedAt = performance.now(); beforeChange = new Map(lastShown); });
+/** Where a figure sits (its tile, then its order among the tile's figures), stable across a remount. */
+function figureKey(el: HTMLElement): string {
+  const scope = el.closest<HTMLElement>('[data-tile], [aria-labelledby], section, article') ?? document.body;
+  const name = scope.getAttribute('data-tile') ?? scope.getAttribute('aria-labelledby') ?? scope.tagName;
+  const i = [...scope.querySelectorAll('.num-anim')].indexOf(el);
+  return `${window.location.search}|${name}|${i}`;
+}
+
 /**
- * A figure that counts up to its value when it first draws (and again whenever the period changes,
- * since the dataset remounts), on the house ease-out over 400ms. Reduced motion: the value, at once.
+ * A figure. It draws at its value, never counting up from 0 (motion map, board call Nov 25: a health
+ * number shouldn't show a value it never had). When the period changes it tweens from the value that
+ * was on screen to the new one, on the house ease-out over 400ms. Reduced motion: the value, at once.
  * Screen readers get the final value only.
  */
 export function Num({ value, digits = 0 }: { value: number | null | undefined; digits?: number }) {
   const target = value ?? 0;
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  // Opened from a tile (the ls-vt transition), the number arrives already settled: the tile
-  // showed it, so it never counts up from 0 into the panel (fuzzy-load board call, Nov 24).
-  const settled = reduce || (typeof document !== 'undefined' && document.documentElement.classList.contains('ls-vt'));
-  const [shown, setShown] = useState(settled ? target : 0);
-  // Counts up from 0 on first show, then tweens from whatever is on screen, so a new period
-  // moves each number in place instead of resetting it.
-  const last = useRef(settled ? target : 0);
+  const [shown, setShown] = useState(target);
+  const el = useRef<HTMLSpanElement>(null);
+  const key = useRef<string | null>(null);
+  const last = useRef(target);
   last.current = shown;
-  useEffect(() => {
-    if (reduce || value == null) { setShown(target); return undefined; }
-    const from = last.current;
+  const tween = useCallback((from: number, to: number) => {
     const t0 = performance.now();
     // cubic-bezier(0.2, 0.8, 0, 1) is close to an ease-out quint for a number's settle.
     const ease = (x: number) => 1 - Math.pow(1 - x, 5);
     let raf = 0;
     const step = (now: number) => {
       const p = Math.min(1, (now - t0) / 400);
-      setShown(from + (target - from) * ease(p));
+      setShown(from + (to - from) * ease(p));
       if (p < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [target, reduce, value]);
+  }, []);
+  // On mount: right after a dataset change, start from what this figure showed before it.
+  useLayoutEffect(() => {
+    if (!el.current) return undefined;
+    key.current = figureKey(el.current);
+    const before = beforeChange.get(key.current);
+    lastShown.set(key.current, target);
+    if (reduce || value == null || before == null || before === target || performance.now() - datasetChangedAt > 1500) return undefined;
+    setShown(before);
+    return tween(before, target);
+    // Mount only: later changes are handled below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // While mounted, a new value tweens from what's on screen.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return undefined; }
+    if (key.current) lastShown.set(key.current, target);
+    if (reduce || value == null) { setShown(target); return undefined; }
+    return tween(last.current, target);
+  }, [target, reduce, value, tween]);
   if (value == null) return <>—</>;
   const text = (v: number) => v.toFixed(digits);
-  return <><span aria-hidden="true" className="num-anim">{text(shown)}</span><span className="sr-only">{text(target)}</span></>;
+  return <><span ref={el} aria-hidden="true" className="num-anim">{text(shown)}</span><span className="sr-only">{text(target)}</span></>;
+}
+
+/**
+ * Something that opens in place inside a tile or panel ("See the days", "See every hour", a
+ * suggestion's evidence): motion map, board call Nov 25. It grows over --dur-disclose (240ms) on the
+ * house ease-out while its blocks fade up 4px, 20ms apart so the last one settles last; it closes over
+ * --dur-close (180ms) on the ease-in, then leaves the page. The parent's gap opens and closes with it,
+ * so nothing jumps. Reduced motion: it's just there, or gone.
+ */
+export function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
+  const [mounted, setMounted] = useState(open);
+  const [shown, setShown] = useState(open);
+  const [settled, setSettled] = useState(open);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      let raf2 = 0;
+      const raf = requestAnimationFrame(() => { raf2 = requestAnimationFrame(() => setShown(true)); });
+      // Once it has grown, it stops clipping (focus rings and shadows inside it show in full).
+      const t = window.setTimeout(() => setSettled(true), 260);
+      return () => { cancelAnimationFrame(raf); cancelAnimationFrame(raf2); window.clearTimeout(t); };
+    }
+    setSettled(false);
+    setShown(false);
+    const t = window.setTimeout(() => setMounted(false), 180);
+    return () => window.clearTimeout(t);
+  }, [open]);
+  if (!mounted) return null;
+  return <div className={`reveal${shown ? ' open' : ''}${settled && shown ? ' settled' : ''}`}><div className="reveal-body">{children}</div></div>;
 }
 
 /** Loop's last run as a live pill: a dot and "Looped 2 min ago"; amber once it's been more than 10 minutes. */
@@ -400,5 +466,34 @@ export function Fit({ children, className = '', minH }: { children: (s: { w: num
     <div ref={ref} className={`fit ${className}`} style={minH ? { minHeight: minH } : undefined}>
       {size.w > 0 && size.h > 0 ? children(size) : null}
     </div>
+  );
+}
+
+/**
+ * Copy to the clipboard with feedback (Nov 25): the button itself turns into "✓ Copied" for a
+ * moment, and screen readers hear it. If copying isn't allowed, it says so instead of failing quietly.
+ * `text` can be a function, so the copied text is built at the moment of the click.
+ */
+export function CopyButton({ text, label = 'Copy', copiedLabel = 'Copied', className = '', disabled = false }: { text: string | (() => string); label?: string; copiedLabel?: string; className?: string; disabled?: boolean }) {
+  const announce = useAnnounce();
+  const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const copy = async () => {
+    window.clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(typeof text === 'function' ? text() : text);
+      setState('done');
+      announce(`${copiedLabel}.`);
+    } catch {
+      setState('failed');
+      announce('Couldn’t copy. Select the text and copy it instead.');
+    }
+    timer.current = window.setTimeout(() => setState('idle'), 1800);
+  };
+  return (
+    <button type="button" className={`copy-btn${state === 'done' ? ' done' : ''}${className ? ` ${className}` : ''}`} disabled={disabled} onClick={() => void copy()} aria-live="polite">
+      {state === 'done' ? <><span className="copy-icon" aria-hidden="true"><ICheck /></span>{copiedLabel}</> : state === 'failed' ? 'Couldn’t copy' : label}
+    </button>
   );
 }

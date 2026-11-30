@@ -1,3 +1,4 @@
+import { computeSiteDays } from '@/lib/metrics/siteDay';
 import type { CurrentGlucose } from '@/lib/glucoseStatus';
 import { sampleMetrics } from '@/data/metrics';
 import type { ActivitySummary } from '@/lib/activity/activityEvents';
@@ -476,6 +477,20 @@ const sampleActivitySummary: ActivitySummary = {
 // the default while real sources are being built, and as a fallback if the
 // real source fails to authorize.
 
+// Sample site day: a pod change every 72 hours back from this morning, read
+// over the same four weeks of sample glucose by the real engine.
+const sampleSiteDay = (() => {
+  const now = Date.now();
+  const siteChanges = Array.from({ length: 9 }, (_, i) => now - (14 + i * 72) * 3600_000);
+  return computeSiteDays({
+    siteChanges,
+    glucose: sampleLongHistory.glucose.map((g) => ({ at: Date.parse(g.iso), mgdl: g.mgdl })),
+    now,
+    windowDays: 30,
+    band: { low: 70, high: 180 },
+  });
+})();
+
 function buildSnapshot(): DataSnapshot {
   return {
     currentGlucose: freshResult(
@@ -528,6 +543,7 @@ function buildSnapshot(): DataSnapshot {
     agp: freshResult(sampleLongHistory.clinician.agp, new Date().toISOString(), 'sample'),
     mealPanels: freshResult(sampleLongHistory.clinician.mealPanels, new Date().toISOString(), 'sample'),
     correctionOutcomes: freshResult(sampleLongHistory.clinician.correctionOutcomes, new Date().toISOString(), 'sample'),
+    siteDay: freshResult(sampleSiteDay, new Date().toISOString(), 'sample'),
     tempBasalUse: sampleLongHistory.clinician.tempBasalUse
       ? freshResult(sampleLongHistory.clinician.tempBasalUse, new Date().toISOString(), 'sample')
       : emptyResult(),

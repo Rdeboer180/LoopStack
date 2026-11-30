@@ -1,6 +1,6 @@
 // Build notes on disk: the tracked records and the brief, written to one JSON
 // file in this app's user-data folder so an LLM you run yourself can read them
-// through scripts/buildnotes-mcp.mjs (read-only). The renderer sends them when
+// through LoopStack's MCP server (mcp-server.mjs, Settings → AI connection). The renderer sends them when
 // they change; this validates, size-caps and writes atomically. Observations
 // only (SAFE-1): nothing here touches Loop, a pump or a pod.
 const { app, ipcMain } = require('electron');
@@ -27,7 +27,6 @@ function buildDocument(input, now = new Date()) {
 }
 
 const notesPath = () => path.join(app.getPath('userData'), FILE);
-const scriptPath = () => path.resolve(__dirname, '..', '..', 'scripts', 'buildnotes-mcp.mjs');
 
 /** `after(scope, items)` runs once a save is written (folder sync hangs off it). */
 function register(after) {
@@ -46,7 +45,6 @@ function register(after) {
       return { ok: false, error: 'Could not save the build notes.' };
     }
   });
-  ipcMain.handle('buildnotes:paths', async () => ({ ok: true, script: scriptPath(), file: notesPath(), scriptExists: fs.existsSync(scriptPath()) }));
 }
 
 module.exports = { register, buildDocument, MAX_BYTES };

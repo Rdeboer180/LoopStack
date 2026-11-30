@@ -46,10 +46,10 @@ export function dataSummary() {
   };
 }
 
-/** What the chat sees of the person's Loop repo: no token, no workflow logs, commit titles only. */
+/** What the chat sees of the person's Loop repo: no token, no workflow logs (only GitHub's one-line error for a failed build), commit titles only. */
 export function repoSummary(build: LoopBuildStatus | null, commits: Commit[]) {
   if (!build) return null;
-  const run = (r: LoopBuildStatus['lastBuild']) => r && { date: r.createdAt, status: r.status, conclusion: r.conclusion };
+  const run = (r: LoopBuildStatus['lastBuild']) => r && { date: r.createdAt, status: r.status, conclusion: r.conclusion, workflow: r.workflow ?? null, ...(r.failure ? { failure: r.failure } : {}) };
   return {
     repo: `${build.owner}/${build.repo}`,
     branch: build.branch,

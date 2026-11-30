@@ -10,6 +10,7 @@ import { DayPicker, dayPickName, downloadCsv, FocusBar, inPick, type DayPick, ty
 import { Fit } from '../ui/kit';
 import type { FaceProps } from './faces';
 import { BANDS } from '../data/ranges';
+import { leaveTile } from '../ui/expand';
 
 /** Fewer days than this in an hour and it says nothing. */
 export const MIN_DAYS = 5;
@@ -105,7 +106,7 @@ export function HourByHourGlance({ go }: FaceProps) {
     <div className="face">
       <div className="row between wrap">
         <DayPicker compact value={pick} onChange={setPick} />
-        <button type="button" className="text-btn" onClick={() => go({ tile: 'hour-by-hour' })}>Table</button>
+        <button type="button" className="text-btn" onClick={(e) => leaveTile(e.currentTarget, () => go({ tile: 'hour-by-hour' }))}>Table</button>
       </div>
       <Strip rows={rows} big={false} />
       <p className="small">{summary(rows, pick)}</p>

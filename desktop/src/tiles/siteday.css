@@ -1,0 +1,42 @@
+/* Site day tile (tiles/SiteDay.tsx). Tokens only. Solid ground (GLASS-1). */
+.sd-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.sd-now .num { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink-900); }
+.sd-now.big .num { font-size: 40px; line-height: 44px; }
+.sd-verdict { margin: 0; }
+
+/* Bars on one locked 0–100% scale (VIS-1), with the common 70% goal as a dashed line. */
+.sd-bars { --track: 1fr; position: relative; flex: 1; min-height: 72px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+.sd-bars.large { flex: none; height: 240px; gap: 24px; max-width: 480px; }
+.sd-col { display: grid; grid-template-rows: auto 1fr auto auto; justify-items: center; gap: 4px; min-height: 0; }
+.sd-val { font-size: 13px; line-height: 16px; font-weight: 600; color: var(--ink-900); }
+.sd-bars.large .sd-val { font-size: 16px; line-height: 20px; }
+.sd-track { position: relative; width: 100%; max-width: 56px; min-height: 24px; border-radius: 6px; background: var(--surface-1); overflow: hidden; box-shadow: inset 0 0 0 1px var(--ink-200); }
+.sd-fill {
+  position: absolute; inset: auto 0 0 0; border-radius: 6px 6px 0 0; background: var(--range-in);
+  transform-origin: bottom; animation: sd-rise 400ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms);
+}
+.sd-col.thin .sd-track { background: repeating-linear-gradient(45deg, var(--surface-1) 0 4px, var(--ink-200) 4px 6px); }
+.sd-col.thin .sd-val { color: var(--ink-700); }
+/* The day you're on: an outline and a "Now" tag, never colour alone (VIS-5). */
+.sd-col.now .sd-track { box-shadow: inset 0 0 0 2px var(--ink-900); }
+.sd-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-700); white-space: nowrap; }
+.sd-tag { font-size: 11px; line-height: 14px; font-weight: 600; color: var(--surface-0); background: var(--ink-900); border-radius: var(--radius-pill); padding: 1px 6px; }
+
+/* The 70% goal, drawn across the track area: tracks start under the value row and stop above the label row. */
+.sd-goal { position: absolute; left: 0; right: 0; pointer-events: none; border-top: 1px dashed var(--ink-400);
+  top: calc(20px + (100% - 40px) * 0.3); }
+.sd-bars.large .sd-goal { top: calc(24px + (100% - 64px) * 0.3); }
+.sd-goal .caption { position: absolute; right: 0; top: -16px; color: var(--ink-700); }
+
+@keyframes sd-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .sd-fill { animation: none; } }
+
+/* Each site: one row per site, a cell per day; the cell's text carries the value, the tint repeats it. */
+.sd-grid th, .sd-grid td { white-space: nowrap; }
+.sd-cell { position: relative; min-width: 72px; }
+.sd-cell-fill { position: absolute; inset: 4px; border-radius: 6px; background: var(--range-in); opacity: calc(var(--tir) * 0.35); }
+.sd-cell-val { position: relative; font-weight: 600; color: var(--ink-900); }
+.sd-cell.missing { color: var(--ink-700); font-size: 12px; background: repeating-linear-gradient(45deg, transparent 0 6px, var(--surface-1) 6px 12px); }
+.sd-cell.none { background: transparent; }
+/* The small tile drops the goal label: the line is explained on the detail page. */
+.sd-bars:not(.large) .sd-goal .caption { display: none; }

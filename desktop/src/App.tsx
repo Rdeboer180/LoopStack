@@ -46,7 +46,7 @@ const TITLES: Record<View, string> = {
   notes: 'Notes',
   suggestions: 'Suggestions',
   library: 'Feature library',
-  assistant: 'Ask & build',
+  assistant: 'Build',
   settings: 'Settings',
 };
 
@@ -176,7 +176,7 @@ function Shell() {
     { id: 'notes', label: 'Notes', icon: <INote /> },
     { id: 'suggestions', label: 'Suggestions', icon: <ISuggest /> },
     { id: 'library', label: 'Feature library', icon: <ILibrary /> },
-    { id: 'assistant', label: 'Ask & build', icon: <ISpark /> },
+    { id: 'assistant', label: 'Build', icon: <ISpark /> },
   ];
   const clinician = route.view === 'review';
   // Notes badge: notes not yet sent anywhere.
@@ -216,7 +216,7 @@ function Shell() {
           {/* On a tile's detail page the top bar names the tile; the back button carries the way home. */}
           <h1 className="top-title">{route.view === 'dashboard' && route.tile ? TILES[route.tile].title : route.view === 'dashboard' && route.edit ? 'Arrange your dashboard' : TITLES[route.view]}</h1>
           {/* One period for every tile; the care-team review keeps its packet's own period. */}
-          {route.view === 'dashboard' && !route.edit && <PeriodControl />}
+          {route.view === 'dashboard' && !route.edit && !(route.tile && TILES[route.tile].period === false) && <PeriodControl />}
           {route.view !== 'review' && route.view !== 'dashboard' && <span className="range" aria-label={`Data range ${PERIOD.label}, ${PERIOD.days} days, ${USABLE_N} usable`}>
             <span className="strong">{PERIOD.label}</span> · {PERIOD.days} days, {USABLE_N} usable
           </span>}
@@ -263,6 +263,10 @@ function Shell() {
         {DATA.source === 'synthetic' && route.view !== 'settings' && route.view !== 'review' && !route.edit && (
           <p className="sample-note">You’re looking at a made-up patient. <button type="button" className="link-btn" onClick={() => go({ view: 'settings' })}>Connect your Nightscout</button> to see your own days.</p>
         )}
+        {/* The review is the care team's side: say whose eyes these are, and the way back (UX pass, Nov 25). */}
+        {route.view === 'review' && (
+          <p className="sample-note">You’re seeing what {PATIENT.clinician} sees. <button type="button" className="link-btn" onClick={() => go({ view: 'dashboard' })}>Back to My dashboard</button></p>
+        )}
         {layoutsOpen && route.view === 'dashboard' && route.edit && <LayoutControls state={workspace} onChange={(next, undoLabel) => {
           if (undoLabel) checkpoint(undoLabel);
           setWorkspace(next);
@@ -284,7 +288,7 @@ function Shell() {
           {route.view === 'suggestions' && <Suggestions go={go} />}
           {route.view === 'notes' && <Notes go={go} />}
           {route.view === 'library' && <Library />}
-          {route.view === 'assistant' && <Assistant key={route.evidence ? JSON.stringify(route.evidence) : "general"} evidence={route.evidence} />}
+          {route.view === 'assistant' && <Assistant />}
           {route.view === 'settings' && <Settings go={go} layout={layout} onReset={onReset} appearance={workspace.current.appearance} onAppearance={setAppearance} />}
           </Suspense>
         </main>
@@ -373,6 +377,6 @@ function Share({ go }: { go: Go }) {
 
 declare global {
   interface Window {
-    loopstack?: { desktop: boolean; platform: string; nightscout?: import('./data/source').NightscoutBridge; github?: import('./data/loopBuild').GithubBridge; library?: import('./data/library').LibraryBridge; favorites?: import('./data/favorites').FavoritesBridge; ai?: import('./data/ai').AiBridge; buildNotes?: import('./data/buildNotes').BuildNotesBridge; sync?: import('./data/buildNotes').SyncBridge };
+    loopstack?: { desktop: boolean; platform: string; nightscout?: import('./data/source').NightscoutBridge; github?: import('./data/loopBuild').GithubBridge; library?: import('./data/library').LibraryBridge; favorites?: import('./data/favorites').FavoritesBridge; ai?: import('./data/ai').AiBridge; buildNotes?: import('./data/buildNotes').BuildNotesBridge; sync?: import('./data/buildNotes').SyncBridge; widget?: import('./data/widgetSync').WidgetBridge };
   }
 }

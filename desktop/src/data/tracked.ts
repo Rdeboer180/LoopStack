@@ -22,15 +22,8 @@ const KEY = 'loopstack.tracked';
 const SEEN_KEY = 'loopstack.suggestionsSeen';
 const MAX_HISTORY = 60;
 
-/** The store a data source uses: 'sample', or 'ns-' and a hash of the Nightscout site. */
-export function trackScope(source: 'synthetic' | 'nightscout', url?: string | null): string {
-  if (source === 'synthetic') return 'sample';
-  const site = (url ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/+$/, '');
-  if (!site) return 'ns';
-  let h = 0x811c9dc5;
-  for (const ch of site) { h ^= ch.codePointAt(0)!; h = Math.imul(h, 0x01000193) >>> 0; }
-  return 'ns-' + h.toString(36);
-}
+/** The store a data source uses: 'sample', or 'ns-' and a hash of the Nightscout site. Shared with the phone, so both name the same sync file. */
+export { trackScope } from '@/lib/sync/scope';
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 /**

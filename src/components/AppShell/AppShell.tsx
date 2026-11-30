@@ -4,6 +4,7 @@ import { BottomNav } from '@/components/BottomNav/BottomNav';
 import { useAlertScheduler } from '@/lib/alerts/useAlertScheduler';
 import { fileAlerts, markRead } from '@/data/alertInboxStore';
 import { onNotificationTap } from '@/lib/alerts/notificationScheduler';
+import { useWidgetSync } from '@/lib/widget/useWidgetSync';
 
 /**
  * Runs the alert engine for the whole session, not just while the Inbox is open.
@@ -24,6 +25,12 @@ function AlertEnginePump() {
   useEffect(() => {
     if (alerts.length > 0) fileAlerts(alerts);
   }, [alerts]);
+  return null;
+}
+
+/** Keeps the Home Screen and Lock Screen widget's snapshot fresh while the app is open. */
+function WidgetPump() {
+  useWidgetSync();
   return null;
 }
 
@@ -50,6 +57,7 @@ export function AppShell() {
     <div className="app-container">
       <AlertEnginePump />
       <NotificationTapRouter />
+      <WidgetPump />
       {/* Screens other than Trends load on first visit (App.tsx). The
           fallback is blank on purpose: a chunk from local app storage
           arrives in a frame or two, and a spinner would only flash. */}

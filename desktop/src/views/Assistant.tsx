@@ -1,4 +1,4 @@
-// Ask & build: the AI connector (step 4 of docs/desktop/loop-branch-plan.md).
+// Build (was Ask & build): the AI connector (step 4 of docs/desktop/loop-branch-plan.md).
 // Chat: a back-and-forth about trends and recent changes, seeing the dashboard
 // summary and what LoopStack read of the person's Loop repo, both shown first
 // (SAFE-7); every reply is checked like an answer (SAFE-1/3/5).
@@ -12,23 +12,28 @@ import { githubBridge, setLoopBuild, useLoopBuild, type Commit } from '../data/l
 import { Segmented, useAnnounce } from '../ui/kit';
 import { Diff } from '../ui/Diff';
 import { NextBuild } from './NextBuild';
-import type { HourSelection } from '../nav';
-import { DATA } from '../data/current';
-import { rangeLabel } from '../data/derive';
-import { hourSummary } from '../data/hourSummary';
 import { takeNextBuild } from '../data/intent';
 import { AiConnector } from './Other';
 
-type Tab = 'chat' | 'ask' | 'build' | 'next';
-const MODES: { value: Tab; label: string }[] = [{ value: 'chat', label: 'Chat' }, { value: 'ask', label: 'Ask about your data' }, { value: 'build', label: 'Build a feature' }, { value: 'next', label: 'Build notes' }];
-interface QA { q: string; a: string | null; held: string[]; error: string | null }
+// Nov 25: Chat and Ask about your data moved out. An assistant you connect under
+// Settings → AI connection now reads the same summaries through LoopStack's MCP
+// server, with the Claude you already use. This page keeps what has to happen
+// inside LoopStack: drafting a feature for your Loop (reviewed as a diff, with
+// the dosing confirmation) and the build notes. Your API key is for that only.
+type Tab = 'build' | 'next';
+const MODES: { value: Tab; label: string }[] = [{ value: 'build', label: 'Build a feature' }, { value: 'next', label: 'Build notes' }];
 
-export function Assistant({ evidence }: { evidence?: HourSelection }) {
+/** Where asking about your data lives now. */
+function AskElsewhere() {
+  return <p className="caption">To ask about your numbers, connect Claude Desktop, Claude Code or Cursor under Settings → AI connection. It reads what LoopStack shows you, with the Claude you already use.</p>;
+}
+
+export function Assistant() {
   const ai = aiBridge();
   const [connected, setConnected] = useState<boolean | null>(null);
   const [connectionError, setConnectionError] = useState(false);
-  // Suggestions → Build opens straight on Next build.
-  const [tab, setTab] = useState<Tab>(() => (evidence ? 'ask' : takeNextBuild() ? 'next' : 'chat'));
+  // Suggestions → Build opens straight on Build notes.
+  const [tab, setTab] = useState<Tab>(() => (takeNextBuild() ? 'next' : 'build'));
   useEffect(() => {
     let active = true;
     const read = () => { if (ai) void ai.config().then(c => { if (active) setConnected(c.connected); }).catch(() => {
@@ -41,17 +46,16 @@ export function Assistant({ evidence }: { evidence?: HourSelection }) {
   }, [ai]);
 
   if (!ai) {
-    if (tab === 'ask' && evidence) return <div className="stack-16" style={{ width: '100%' }}><Segmented label="Mode" items={MODES} value={tab} onChange={setTab} /><Ask locked evidence={evidence} /></div>;
     if (tab === 'next') return <div className="stack-16" style={{ width: '100%' }}><Segmented label="Mode" items={MODES} value={tab} onChange={setTab} /><NextBuild aiReady={false} /></div>;
-    return <div className="stack-16" style={{ width: '100%' }}><Segmented label="Mode" items={MODES} value={tab} onChange={setTab} /><div className="page-cols"><section className="panel stack-12"><h2 className="title">Ask & build</h2><p className="small">The LoopStack desktop app can use your own Anthropic API key to answer questions about your numbers and draft features for your Loop. Open the desktop app and add your key under Settings → AI connector to use it.</p></section></div></div>;
+    return <div className="stack-16" style={{ width: '100%' }}><Segmented label="Mode" items={MODES} value={tab} onChange={setTab} /><div className="page-cols"><section className="panel stack-12"><h2 className="title">Draft features for your Loop</h2><p className="small">The LoopStack desktop app can use your own Anthropic API key to draft features for your Loop. Open the desktop app and add your key under Settings → Anthropic API key to use it.</p><AskElsewhere /></section></div></div>;
   }
   if (connected === false) {
     // A preview of each mode until a key is added: nothing can be sent.
     return (
       <div className="stack-16" style={{ width: '100%' }}>
-        <section className="panel preview-note"><p className="small" role={connectionError ? 'alert' : undefined}><b className="strong">{connectionError ? 'Connection unavailable.' : 'Preview.'}</b> {connectionError ? 'Open Settings → AI connector to check your connection. Your messages have not been sent.' : 'Add your Anthropic API key to start. LoopStack uses your own key; nothing is sent until you ask.'}</p></section>{!connectionError && <AiConnector />}
+        <section className="panel preview-note"><p className="small" role={connectionError ? 'alert' : undefined}><b className="strong">{connectionError ? 'Connection unavailable.' : 'Preview.'}</b> {connectionError ? 'Open Settings → Anthropic API key to check your connection. Nothing has been sent.' : 'Add your Anthropic API key to draft features. LoopStack uses your own key; nothing is sent until you ask.'}</p><AskElsewhere /></section>{!connectionError && <AiConnector />}
         <Segmented label="Mode" items={MODES} value={tab} onChange={setTab} />
-        {tab === 'chat' ? <Chat locked /> : tab === 'ask' ? <Ask locked evidence={evidence} /> : tab === 'next' ? <NextBuild aiReady={false} /> : <BuildPreview />}
+        {tab === 'next' ? <NextBuild aiReady={false} /> : <BuildPreview />}
       </div>
     );
   }
@@ -59,7 +63,8 @@ export function Assistant({ evidence }: { evidence?: HourSelection }) {
   return (
     <div className="stack-16" style={{ width: '100%' }}>
       <Segmented label="Mode" items={MODES} value={tab} onChange={setTab} />
-      {tab === 'chat' ? <Chat /> : tab === 'ask' ? <Ask evidence={evidence} /> : tab === 'next' ? <NextBuild aiReady /> : <Build />}
+      {tab === 'next' ? <NextBuild aiReady /> : <Build />}
+      <AskElsewhere />
     </div>
   );
 }
@@ -154,55 +159,6 @@ export function Chat({ locked = false, extra, title = 'Chat about your Loop', in
         <p className="small">Your messages, this summary of your dashboard’s numbers and what LoopStack read of your Loop repo: version, patches, customizations, builds and the titles of recent commits. No raw readings, no name, no tokens or addresses. It goes to Anthropic with your key.{sent ? ' This chat uses the summary as it was when you started it.' : ''}</p>
         {repoNote && <p className="caption">{repoNote}</p>}
         <details><summary className="caption">Show what’s sent</summary><pre className="diff">{JSON.stringify(sent ?? context, null, 2)}</pre></details>
-      </aside>
-    </div>
-  );
-}
-
-function Ask({ locked = false, evidence }: { locked?: boolean; evidence?: HourSelection }) {
-  const ai = aiBridge()!;
-  const summary = useMemo(() => evidence ? hourSummary(DATA, evidence) : dataSummary(), [evidence]);
-  const [question, setQuestion] = useState(() => evidence
-    ? 'What do the ' + DATA.WEEKDAY_GRID.days[evidence.weekday].label + ' readings from ' + rangeLabel(evidence.hour, evidence.hour + 1) + ' show, and what limits the comparison?'
-    : '');
-  const [busy, setBusy] = useState(false);
-  const [log, setLog] = useState<QA[]>([]);
-  const ask = async (e: FormEvent) => {
-    e.preventDefault();
-    const q = question.trim();
-    if (!q || locked || busy) return;
-    setQuestion('');
-    setBusy(true);
-    const r = await ai.ask({ question: q, summary }).catch(() => ({ ok: false as const, error: 'The AI connection was interrupted. Your question was kept. Check the connection and try again.' }));
-    setBusy(false);
-    if (!r.ok) { setQuestion((cur) => cur || q); setLog((l) => [{ q, a: null, held: [], error: r.error }, ...l]); return; }
-    const held = heldBack(r.answer);
-    setLog((l) => [{ q, a: held.length ? null : r.answer, held, error: null }, ...l]);
-  };
-  return (
-    <div className="page-cols">
-      <section className="panel stack-12" aria-labelledby="ask-h">
-        <h2 id="ask-h" className="title">Ask about your data</h2>
-        <form className="stack-8" onSubmit={ask}>
-          <label className="sr-only" htmlFor="ai-q">Your question</label>
-          <textarea id="ai-q" className="ai-input" rows={3} maxLength={2000} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="For example: which hours does Loop most often deliver less than scheduled, and what is my glucose doing then?" />
-          <div className="row wrap"><button type="submit" className="solid-btn" disabled={locked || busy || !question.trim()}>{busy ? 'Asking…' : 'Ask'}</button><span className="caption">{locked ? (ai ? 'Add your Anthropic API key under Settings → AI connector to ask.' : 'Open LoopStack desktop and connect your AI key to send this question.') : 'Claude Opus 5.5, with your key. Answers say what the data shows, never what to change.'}</span></div>
-        </form>
-        <ol className="ai-log">
-          {log.map((x, i) => (
-            <li key={log.length - i} className="stack-4">
-              <span className="strong">{x.q}</span>
-              {x.error && <p className="caption error" role="alert">{x.error}</p>}
-              {x.held.length > 0 && <p className="small ink" role="status">LoopStack held this answer back. It broke a safety rule: {x.held.join('; ')}. Try asking what the data shows instead.</p>}
-              {x.a && <div className="ai-answer small">{x.a.split(/\n{2,}/).map((p, k) => <p key={k}>{p}</p>)}</div>}
-            </li>
-          ))}
-        </ol>
-      </section>
-      <aside className="panel stack-8" aria-labelledby="sent-h">
-        <h3 id="sent-h" className="h3">What’s sent</h3>
-        <p className="small">{evidence ? 'When you press Ask, Anthropic receives your question and the hour summary below.' : 'Your question and this summary of the numbers on your dashboard. No raw readings, no name, no Nightscout address or token. It goes to Anthropic with your key.'}</p>
-        <details open={evidence ? true : undefined}><summary className="caption">Show the summary</summary><pre className="diff">{JSON.stringify(summary, null, 2)}</pre></details>
       </aside>
     </div>
   );

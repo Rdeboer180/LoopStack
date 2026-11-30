@@ -275,6 +275,9 @@
 }
 
 .tabBar {
+  /* One scrolling row: a sixth tab reaches by scroll, with the edge fade, rather than wrapping inside the pill. */
+  display: flex;
+  flex-wrap: nowrap;
   padding: 3px;
   background: var(--surface-1);
   border: 1px solid var(--ink-200);
@@ -308,11 +311,12 @@
 }
 
 .tab {
+  flex: 0 0 auto;
   min-width: 0;
   border: none;
   background: transparent;
   border-radius: var(--radius-pill);
-  padding: 9px 6px;
+  padding: 9px 12px;
   min-height: var(--tap-target-min);
   font-size: var(--text-small);
   line-height: var(--text-small-lh);

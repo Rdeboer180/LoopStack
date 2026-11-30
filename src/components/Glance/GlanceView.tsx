@@ -84,12 +84,15 @@ export interface GlanceViewProps {
 
 const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** A number that counts up on first show, tweens from what's on screen after, and can flash once when it changes. */
+/**
+ * A number that draws at its value (never counting up from 0: a health number shouldn't show a value
+ * it never had, motion map Nov 25), tweens from what's on screen when it changes, and can flash once.
+ */
 function Count({ value, digits = 0, flash = false }: { value: number | null; digits?: number; flash?: boolean }) {
   const target = value ?? 0;
   const reduce = reduceMotion();
-  const [shown, setShown] = useState(reduce ? target : 0);
-  const last = useRef(reduce ? target : 0);
+  const [shown, setShown] = useState(target);
+  const last = useRef(target);
   last.current = shown;
   const prev = useRef<number | null>(value);
   const [pulse, setPulse] = useState(0);
@@ -100,12 +103,12 @@ function Count({ value, digits = 0, flash = false }: { value: number | null; dig
   useEffect(() => {
     if (reduce || value == null) { setShown(target); return undefined; }
     const from = last.current;
+    if (from === target) return undefined;
     const t0 = performance.now();
-    const ms = from === 0 ? 600 : 400;
     const ease = (x: number) => 1 - Math.pow(1 - x, 5);
     let raf = 0;
     const step = (now: number) => {
-      const p = Math.min(1, (now - t0) / ms);
+      const p = Math.min(1, (now - t0) / 400);
       setShown(from + (target - from) * ease(p));
       if (p < 1) raf = requestAnimationFrame(step);
     };

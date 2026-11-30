@@ -89,6 +89,20 @@ function read(): Note[] { try { return cleanNotes(JSON.parse(window.localStorage
 function write(notes: Note[]) { try { window.localStorage.setItem(key(), JSON.stringify(notes)); } catch { /* kept for this session only */ } notify(); }
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
+/** Notes an AI assistant added through LoopStack's MCP server (Settings → AI connection): filed as open,
+ *  unsorted unless the person asked for their endo, and marked as added by the assistant. */
+export function addAssistantNotes(items: readonly { text: string; forEndo?: boolean; at?: string; from?: string | null }[], period: string, source: NoteSnapshot['source']): number {
+  const add: Note[] = [];
+  for (const it of items) {
+    const text = typeof it.text === 'string' ? it.text.trim() : '';
+    if (!text) continue;
+    const at = it.at ? Date.parse(it.at) : NaN;
+    add.push({ id: newId(), at: Number.isFinite(at) ? at : Date.now(), text: text.slice(0, MAX_TEXT), anchor: null, snapshot: { period, source, lines: [`Added by ${it.from || 'your AI assistant'} through LoopStack’s AI connection.`] }, forEndo: it.forEndo === true, forLoopStack: false, status: 'open' });
+  }
+  if (add.length) write([...read(), ...add]);
+  return add.length;
+}
+
 export interface NoteDraft { text: string; anchor: NoteAnchor | null; snapshot: NoteSnapshot | null; destination?: Destination }
 export interface NoteActions {
   add: (d: NoteDraft) => Note | null;

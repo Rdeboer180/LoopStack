@@ -12,7 +12,6 @@ import type { PortableItem } from '@/lib/tracking/transfer';
 type Result<T> = ({ ok: true } & T) | { ok: false; error: string };
 export interface BuildNotesBridge {
   save: (input: { scope: string; items: PortableItem[]; brief?: string }) => Promise<Result<{ sync?: Result<object> | null }>>;
-  paths: () => Promise<Result<{ script: string; file: string; scriptExists: boolean }>>;
 }
 export interface SyncBridge {
   config: () => Promise<Result<{ folder: string | null }>>;

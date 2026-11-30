@@ -7,10 +7,11 @@ import { BasalHub } from './BasalHub';
 import { TuningHub } from './TuningHub';
 import { AbsorptionHub } from './AbsorptionHub';
 import { DayReportTab } from './DayReportTab';
+import { SiteDayHub } from './SiteDayHub';
 import { TrendTab } from './TrendTab';
 import styles from './Insights.module.css';
 
-type InsightTab = 'basal' | 'tuning' | 'absorption' | 'day' | 'hourly';
+type InsightTab = 'basal' | 'tuning' | 'absorption' | 'day' | 'hourly' | 'site';
 
 const TABS: Array<{ id: InsightTab; label: string }> = [
   { id: 'basal', label: 'Basal' },
@@ -18,6 +19,7 @@ const TABS: Array<{ id: InsightTab; label: string }> = [
   { id: 'absorption', label: 'Absorption' },
   { id: 'day', label: 'Day of week' },
   { id: 'hourly', label: 'Hourly' },
+  { id: 'site', label: 'Site day' },
 ];
 
 const DEFAULT_TAB: InsightTab = 'basal';
@@ -94,6 +96,8 @@ export function Insights() {
           />
         ) : null}
 
+        {tab === 'site' ? <SiteDayHub /> : null}
+
         </div>
       </main>
     </>
@@ -101,7 +105,7 @@ export function Insights() {
 }
 
 /**
- * Five tabs, four of which fit.
+ * Six tabs, four of which fit.
  *
  * The bar scrolls, and nothing said so: at 375pt it cut off cleanly after
  * the fourth tab with the pill's rounded right edge flush against it, which

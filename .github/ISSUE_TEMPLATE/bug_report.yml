@@ -1,0 +1,65 @@
+name: Something isn't working
+description: A bug, a crash, or a setup step that didn't work on your Mac
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. LoopStack was built first for one person, so setup steps that fail on your Mac are exactly what we need to hear about.
+
+        **Please leave out** your Nightscout address, any token or key, your name, and screenshots showing your real glucose numbers. If a screenshot helps, crop it or use the sample patient.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it
+      placeholder: |
+        1. Open Settings
+        2. ...
+    validations:
+      required: false
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did you install LoopStack?
+      options:
+        - Downloaded the .dmg from Releases
+        - Built it from source
+        - Had an AI assistant set it up
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: data
+    attributes:
+      label: Which data were you looking at?
+      options:
+        - The sample patient
+        - My own Nightscout
+        - Not connected yet
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Your setup
+      description: |
+        If you built from source, run `npm run doctor` in the LoopStack folder and paste what it prints (it has no personal data).
+        If you used the .dmg, tell us your macOS version and the LoopStack version (LoopStack menu, then About LoopStack).
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Before you send
+      options:
+        - label: I left out my Nightscout address, tokens, keys and real glucose numbers.
+          required: true

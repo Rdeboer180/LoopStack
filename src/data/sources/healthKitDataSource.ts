@@ -40,6 +40,7 @@ import type { AgpProfile } from '@/lib/metrics/agp';
 import type { MealPanels } from '@/lib/metrics/mealPanels';
 import type { CorrectionOutcomes } from '@/lib/metrics/correctionOutcomes';
 import type { TempBasalUse } from '@/lib/metrics/tempBasalUse';
+import type { SiteDayReport } from '@/lib/metrics/siteDay';
 import { dedupeCarbEntries, dedupeInsulinEvents } from '@/lib/metabolism/dedupe';
 import {
   HealthDiabetes,
@@ -173,6 +174,8 @@ function emptySnapshot(): DataSnapshot {
     mealPanels: emptyResult<MealPanels>(),
     correctionOutcomes: emptyResult<CorrectionOutcomes>(),
     tempBasalUse: emptyResult<TempBasalUse>(),
+    // Apple Health has no site, pod or cannula changes.
+    siteDay: emptyResult<SiteDayReport>(),
   };
 }
 

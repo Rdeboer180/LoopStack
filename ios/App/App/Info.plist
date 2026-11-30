@@ -53,5 +53,17 @@
 	<string>LoopStack does not save anything to Apple Health. This permission is listed only because the Health framework it uses requires it.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>LoopStack reads your glucose, insulin delivery, carbs, workouts, heart rate, steps and sleep from Apple Health to show your patterns and how meals and activity line up. It never writes to Health, and your data stays on this iPhone.</string>
+	<key>NSUbiquitousContainers</key>
+	<dict>
+		<key>iCloud.com.ryandeboer.loopstack</key>
+		<dict>
+			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
+			<true/>
+			<key>NSUbiquitousContainerName</key>
+			<string>LoopStack</string>
+			<key>NSUbiquitousContainerSupportedFolderLevels</key>
+			<string>None</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

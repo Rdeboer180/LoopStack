@@ -307,5 +307,6 @@ fileprivate extension ISO8601DateFormatter {
 class MainViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(HealthDiabetesPlugin())
+        bridge?.registerPluginInstance(LoopStackSyncPlugin())
     }
 }

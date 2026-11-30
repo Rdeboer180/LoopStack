@@ -7,35 +7,100 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		07C67CDE6DE115649C2772BE /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5131484E3CCD07DB06492D84 /* SwiftUI.framework */; };
+		0FE8EB4254015CF492B055CA /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 09EFD7F0FAD39B943AA2AAD0 /* WidgetKit.framework */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
+		44B066290A0C79D168CD4BDA /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF3A0C0CE12E2C485FC6A02 /* Snapshot.swift */; };
+		4B6F529E8B803858D53918E7 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0263F48826E2883606E3DBB1 /* AppIntents.framework */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
-		A1B2C3D4E5F60718293A4B02 /* HealthDiabetesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B01 /* HealthDiabetesPlugin.swift */; };
 		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		77B29D44427835B97CE9381C /* LoopStackWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 22D0C49F56FF7090F9EBC6CC /* LoopStackWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		788CB3BD6BE2408CC1C6AA22 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA8E2EC792E5D918936EFFC /* Settings.swift */; };
+		7D07192D37676DE91844D287 /* LoopStackWidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C940B6742188A9EBACA57F38 /* LoopStackWidgetPlugin.swift */; };
+		7D5DD6E5924FAE51DC9F341B /* Provider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12FF6A9AC21C7A802EE414F /* Provider.swift */; };
+		83B5C3A62D910DF91B1A61C3 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FC6AA3CF1E9AC4C7F25081A9 /* Foundation.framework */; };
+		9337FF0511D048FE9B2F01C1 /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEC0A4C91E81EE8384D8DF28 /* Views.swift */; };
+		A1B2C3D4E5F60718293A4B02 /* HealthDiabetesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B01 /* HealthDiabetesPlugin.swift */; };
+		A1B2C3D4E5F60718293A4C02 /* LoopStackSyncPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4C01 /* LoopStackSyncPlugin.swift */; };
+		BD3FAA6D7DFE513B7495570B /* Reading.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6819474949409DC03DBFD247 /* Reading.swift */; };
 		C0DE0001A1B2C3D4E5F60718 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C0DE0002A1B2C3D4E5F60718 /* PrivacyInfo.xcprivacy */; };
+		C31A6B3EE80B997DF5322726 /* Chart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E138F425E14817C7AA8DD4A /* Chart.swift */; };
+		E4A225374A160DC1D1186743 /* LoopStackWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A9E7A5E16F5FB90C7D66794 /* LoopStackWidget.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		7A26E9647A6576A505019FC6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A93393B4AE3069B22B577EF5;
+			remoteInfo = LoopStackWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		97840FA3E37F636FB062C858 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				77B29D44427835B97CE9381C /* LoopStackWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		0263F48826E2883606E3DBB1 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/AppIntents.framework; sourceTree = DEVELOPER_DIR; };
+		09EFD7F0FAD39B943AA2AAD0 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
+		22D0C49F56FF7090F9EBC6CC /* LoopStackWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LoopStackWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		2E138F425E14817C7AA8DD4A /* Chart.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Chart.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F60718293A4B01 /* HealthDiabetesPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthDiabetesPlugin.swift; sourceTree = "<group>"; };
 		504EC30C1FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		504EC30E1FED79650016851F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		5131484E3CCD07DB06492D84 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
+		6819474949409DC03DBFD247 /* Reading.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Reading.swift; sourceTree = "<group>"; };
+		6A9E7A5E16F5FB90C7D66794 /* LoopStackWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LoopStackWidget.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60718293A4B01 /* HealthDiabetesPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthDiabetesPlugin.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4C01 /* LoopStackSyncPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopStackSyncPlugin.swift; sourceTree = "<group>"; };
+		B20CAAD14F197F7FCF837266 /* LoopStackWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = LoopStackWidget.entitlements; sourceTree = "<group>"; };
 		BA0B9EC92F9E3C2A001A757A /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		BEC0A4C91E81EE8384D8DF28 /* Views.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
+		BFA8E2EC792E5D918936EFFC /* Settings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		C0DE0002A1B2C3D4E5F60718 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C940B6742188A9EBACA57F38 /* LoopStackWidgetPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LoopStackWidgetPlugin.swift; sourceTree = "<group>"; };
+		CAF3A0C0CE12E2C485FC6A02 /* Snapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
+		CE38E95381EDA3221A76A143 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		D12FF6A9AC21C7A802EE414F /* Provider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Provider.swift; sourceTree = "<group>"; };
+		FC6AA3CF1E9AC4C7F25081A9 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		421879F15AA82478F28C8557 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				83B5C3A62D910DF91B1A61C3 /* Foundation.framework in Frameworks */,
+				0FE8EB4254015CF492B055CA /* WidgetKit.framework in Frameworks */,
+				07C67CDE6DE115649C2772BE /* SwiftUI.framework in Frameworks */,
+				4B6F529E8B803858D53918E7 /* AppIntents.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3011FED79650016851F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -47,12 +112,36 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		16AE8B92F3F574C96329A45F /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				CE38E95381EDA3221A76A143 /* Info.plist */,
+				B20CAAD14F197F7FCF837266 /* LoopStackWidget.entitlements */,
+			);
+			name = Widget;
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		39BA6048BB4F6BA8E11E4058 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				FC6AA3CF1E9AC4C7F25081A9 /* Foundation.framework */,
+				09EFD7F0FAD39B943AA2AAD0 /* WidgetKit.framework */,
+				5131484E3CCD07DB06492D84 /* SwiftUI.framework */,
+				0263F48826E2883606E3DBB1 /* AppIntents.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
+				57EF21B80678345A25CA4BA2 /* Frameworks */,
+				16AE8B92F3F574C96329A45F /* Widget */,
+				96F4410103462863B1D27564 /* WidgetShared */,
 			);
 			sourceTree = "<group>";
 		};
@@ -60,6 +149,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				22D0C49F56FF7090F9EBC6CC /* LoopStackWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -71,6 +161,7 @@
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				A1B2C3D4E5F60718293A4B01 /* HealthDiabetesPlugin.swift */,
+				A1B2C3D4E5F60718293A4C01 /* LoopStackSyncPlugin.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -78,8 +169,32 @@
 				C0DE0002A1B2C3D4E5F60718 /* PrivacyInfo.xcprivacy */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
+				C940B6742188A9EBACA57F38 /* LoopStackWidgetPlugin.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		57EF21B80678345A25CA4BA2 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				39BA6048BB4F6BA8E11E4058 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		96F4410103462863B1D27564 /* WidgetShared */ = {
+			isa = PBXGroup;
+			children = (
+				2E138F425E14817C7AA8DD4A /* Chart.swift */,
+				6A9E7A5E16F5FB90C7D66794 /* LoopStackWidget.swift */,
+				D12FF6A9AC21C7A802EE414F /* Provider.swift */,
+				6819474949409DC03DBFD247 /* Reading.swift */,
+				BFA8E2EC792E5D918936EFFC /* Settings.swift */,
+				CAF3A0C0CE12E2C485FC6A02 /* Snapshot.swift */,
+				BEC0A4C91E81EE8384D8DF28 /* Views.swift */,
+			);
+			name = WidgetShared;
+			path = ../../widget/Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -92,10 +207,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				97840FA3E37F636FB062C858 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				4AACF6C02D33DEA3508DE5D8 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -104,6 +221,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A93393B4AE3069B22B577EF5 /* LoopStackWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6CAF635423FA1E8360AF6376 /* Build configuration list for PBXNativeTarget "LoopStackWidget" */;
+			buildPhases = (
+				B1EDBF833A8ED65DE62BD92B /* Sources */,
+				421879F15AA82478F28C8557 /* Frameworks */,
+				6D1BCF9184CC6D860E09D6A2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LoopStackWidget;
+			productName = LoopStackWidget;
+			productReference = 22D0C49F56FF7090F9EBC6CC /* LoopStackWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -138,6 +272,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				A93393B4AE3069B22B577EF5 /* LoopStackWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -157,6 +292,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6D1BCF9184CC6D860E09D6A2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -166,10 +308,35 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				A1B2C3D4E5F60718293A4B02 /* HealthDiabetesPlugin.swift in Sources */,
+				A1B2C3D4E5F60718293A4C02 /* LoopStackSyncPlugin.swift in Sources */,
+				7D07192D37676DE91844D287 /* LoopStackWidgetPlugin.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1EDBF833A8ED65DE62BD92B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C31A6B3EE80B997DF5322726 /* Chart.swift in Sources */,
+				E4A225374A160DC1D1186743 /* LoopStackWidget.swift in Sources */,
+				7D5DD6E5924FAE51DC9F341B /* Provider.swift in Sources */,
+				BD3FAA6D7DFE513B7495570B /* Reading.swift in Sources */,
+				788CB3BD6BE2408CC1C6AA22 /* Settings.swift in Sources */,
+				44B066290A0C79D168CD4BDA /* Snapshot.swift in Sources */,
+				9337FF0511D048FE9B2F01C1 /* Views.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4AACF6C02D33DEA3508DE5D8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = LoopStackWidget;
+			target = A93393B4AE3069B22B577EF5 /* LoopStackWidget */;
+			targetProxy = 7A26E9647A6576A505019FC6 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -191,6 +358,33 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		023B30BE6E2DFCCC9FE85D74 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Widget/LoopStackWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 37;
+				DEVELOPMENT_TEAM = L48NRSTM9T;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ryandeboer.loopstack.widget;
+				PRODUCT_NAME = LoopStackWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		504EC3141FED79650016851F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
@@ -307,7 +501,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 35;
+				CURRENT_PROJECT_VERSION = 37;
 				DEVELOPMENT_TEAM = L48NRSTM9T;
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LoopStack;
@@ -333,7 +527,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 35;
+				CURRENT_PROJECT_VERSION = 37;
 				DEVELOPMENT_TEAM = L48NRSTM9T;
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LoopStack;
@@ -349,6 +543,34 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		5AB5CB738ECBE2C4A6BA13F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Widget/LoopStackWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 37;
+				DEVELOPMENT_TEAM = L48NRSTM9T;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ryandeboer.loopstack.widget;
+				PRODUCT_NAME = LoopStackWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -369,6 +591,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6CAF635423FA1E8360AF6376 /* Build configuration list for PBXNativeTarget "LoopStackWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5AB5CB738ECBE2C4A6BA13F2 /* Release */,
+				023B30BE6E2DFCCC9FE85D74 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -51,6 +51,7 @@ function taggedSnapshot(tag: 'ns' | 'hk'): DataSnapshot {
     'mealPanels',
     'correctionOutcomes',
     'tempBasalUse',
+    'siteDay',
   ];
 
   const out = {} as Record<string, unknown>;
