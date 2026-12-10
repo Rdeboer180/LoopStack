@@ -2,6 +2,7 @@
 // minute visit read. Fixed layout, same order for every patient (PROD-1).
 // Page one is glucose only, in AGP order (VIS-10). Clinician terms (DATA-2,
 // DM-9). Nothing here changes the pump or the person's settings (SAFE-3).
+import { takeReviewExport } from '../data/intent';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { REPORT_STYLES, useReportStyle, type ReportStyle, type StyleId } from '../data/reportStyles';
@@ -111,6 +112,13 @@ function ExportButtons({ route, style }: { route: Route; style: ReportStyle }) {
   // The buttons sit in the top bar beside the other page actions; the status line stays with the packet.
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => { setSlot(document.getElementById('topbar-actions')); }, []);
+  // Arrived from Share's "Save or email the PDF": put focus on Save as PDF; nothing happens until it's pressed.
+  const [wantFocus] = useState(takeReviewExport);
+  useEffect(() => {
+    if (!wantFocus || !slot) return;
+    slot.querySelector<HTMLButtonElement>('.export-row button')?.focus();
+    announce(bridge ? 'Save as PDF or Email is in the top bar.' : 'Print or save PDF is in the top bar.');
+  }, [wantFocus, slot, bridge, announce]);
   const buttons = (
     <div className="row export-row" role="group" aria-label="Export the review">
       <button type="button" className="cta glass-green" disabled={busy !== null} onClick={() => { setNote(null); setBusy('save'); }}><IPdf />{busy === 'save' ? 'Making the PDF…' : bridge ? 'Save as PDF' : 'Print or save PDF'}</button>

@@ -24,6 +24,8 @@ import { mealAnchor, mealSnapshot } from '../data/noteAnchors';
 import { LoopFavorites } from './AddFavorite';
 import type { FaceProps } from './faces';
 import './favoritefoods.css';
+import { MealInsulinSection } from './MealInsulin';
+import { foodInsulin, foodInsulinLine } from '../data/mealInsulin';
 import { WD, WD_SHORT, weekdayRows, weekdayTrend, type WeekdayHours } from '../data/mealWeekday';
 import { expandFrom, morphInTile, vtName } from '../ui/expand';
 import { glucose as gv, glucoseU as gvu, glucoseDelta as gvd, unitLabel as gunit } from '@/lib/glucoseUnits';
@@ -363,6 +365,7 @@ function FoodFocus({ g, scale, wide, actions }: { g: MealGroup; scale: number; w
         </div>
       </div>
       <ByWeekday meals={meals} name={g.name} />
+      {wide && <MealInsulinSection meals={shown} picked={picked} absorbMin={chartObserved} />}
       <div className="ff-focus-times">
         <button type="button" className="ff-disc" aria-expanded={listOpen} onClick={() => setListOpen((o) => !o)}>
           <span className="ff-disc-chev" aria-hidden="true"><IChevron /></span>{scope === 'all' ? `All ${st.n} times` : 'The last 3 times'}
@@ -597,6 +600,8 @@ function FoodPeek({ g, onBack, onMore }: { g: MealGroup; onBack: () => void; onM
           </div>
         </div>
         <ByWeekday meals={meals} name={g.name} />
+        {/* The insulin side in one sentence; the chart is in More details (MealInsulin.tsx). */}
+        <p className="small ff-peek-insulin"><b className="strong">What Loop did after:</b> {foodInsulinLine(foodInsulin(shown))}</p>
       </div>
       <div className="ff-peek-foot">
         <span className="caption">{g.n} {g.n === 1 ? 'time' : 'times'} in {MEALS.days} days</span>

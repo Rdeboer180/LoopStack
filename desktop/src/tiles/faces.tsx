@@ -1,7 +1,7 @@
 // Every tracker has two faces (VIS-9): a glance face that fits its tile, and a
 // detail face one click in. Patient-side copy uses community words (DM-9) and
 // says what Loop or glucose did, never what to do (SAFE-1).
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { bands, TirBar } from '../charts/Agp';
 import { DayTrackerChart } from '../charts/DayTracker';
 import { GlucoseChart } from '../charts/GlucoseChart';
@@ -30,6 +30,7 @@ import { BANDS, isStandard, rangeText } from '../data/ranges';
 import { nowStatus } from '../data/glucoseNow';
 import { DeltaChip } from '../ui/DeltaChip';
 import { DayPicker, dayPickIndex, dayPickName, dayPickOf, downloadCsv, FocusBar, inPick, type DayPick, type FocusView } from '../ui/Focus';
+import { slicePick } from '../ui/Slice';
 import { Chip, Fit, IBell, LoopPill, Num, Reveal, Ring, Segmented, useAnnounce } from '../ui/kit';
 import { leaveTile } from '../ui/expand';
 import { glucose as gv, glucoseU as gvu, glucoseBelow, glucoseRange as gvr, inUnit, unitDigits, unitLabel as gunit } from '@/lib/glucoseUnits';
@@ -246,8 +247,10 @@ function DayLegend() {
 
 const nowHours = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
 
-function DayTrackerBody({ big, day: shared, onDay }: { big: boolean; day?: DayPick; onDay?: (d: DayPick) => void }) {
-  const [own, setOwn] = useState<DayPick>(dayPickOf(DAY.weekday));
+function DayTrackerBody({ big, day: shared, onDay, slice }: { big: boolean; day?: DayPick; onDay?: (d: DayPick) => void; slice?: DayPick | null }) {
+  const [own, setOwn] = useState<DayPick>(slice ?? dayPickOf(DAY.weekday));
+  // A slice picked elsewhere (ui/Slice) moves the tile to its weekday; picking here stays local.
+  useEffect(() => { if (slice) setOwn(slice); }, [slice]);
   const day = shared ?? own;
   const setDay = onDay ?? setOwn;
   const idx = dayPickIndex(day);
@@ -279,8 +282,8 @@ function DayTrackerBody({ big, day: shared, onDay }: { big: boolean; day?: DayPi
   );
 }
 
-function DayTrackerGlance() {
-  return <div className="face"><DayTrackerBody big={false} /></div>;
+function DayTrackerGlance({ route }: FaceProps) {
+  return <div className="face"><DayTrackerBody big={false} slice={slicePick(route.evidence)} /></div>;
 }
 
 /** What the selected day shows, said plainly; the dataset's own sentence for the default day. */
@@ -294,8 +297,10 @@ function dayFindingFor(d: (typeof DAY_BY_WEEKDAY)[number]): string {
   return `${what}, glucose is lowest at ${hourName(lo)}, ${gvu(d.glucose[lo])}, and highest at ${hourName(hi)}, ${gvu(d.glucose[hi])}. Active insulin peaks at about ${d.iob[ip].toFixed(1)} U around ${hourName(ip)}.`;
 }
 
-function DayTrackerDetail() {
-  const [day, setDay] = useState<DayPick>(dayPickOf(DAY.weekday));
+function DayTrackerDetail({ route }: FaceProps) {
+  const slice = slicePick(route.evidence);
+  const [day, setDay] = useState<DayPick>(slice ?? dayPickOf(DAY.weekday));
+  useEffect(() => { if (slice) setDay(slice); }, [slice]);
   const [view, setView] = useState<FocusView>('chart');
   const selected = DAY_BY_WEEKDAY[dayPickIndex(day)] ?? null;
   const rows = selected ? selected.glucose.map((g, h) => [hourName(h), Number(gv(g)), selected.iob[h], selected.cob[h], selected.exercise[h] ?? 0] as const) : [];
@@ -634,7 +639,7 @@ function TimeInRangeDetail() {
   const days = DAILY.days.filter((d) => inPick(d.label, day));
   const pctOr = (v: number | null) => (v == null ? '—' : `${Math.round(v)}%`);
   const csv = () => downloadCsv(`loopstack-time-in-range-${PERIOD.days}d.csv`, ['Day', 'Counted', `Mean (${gunit()})`, `In range ${rangeText()} (%)`, `Below ${gv(BANDS.low)} (%)`, `Under ${gv(BANDS.urgentLow)}, urgent (%)`, `Above ${gv(BANDS.high)} (%)`, 'Readings'],
-    days.map((d) => [d.label, d.usable ? 'yes' : 'no', d.meanMgdl, d.inRangePct, d.belowPct, d.urgentPct, d.abovePct, d.readings]));
+    days.map((d) => [d.label, d.usable ? 'yes' : 'no', d.meanMgdl == null ? null : gv(d.meanMgdl), d.inRangePct, d.belowPct, d.urgentPct, d.abovePct, d.readings]));
   return (
     <div className="detail-grid">
       <section className="panel stack-12" aria-label="Time in range">

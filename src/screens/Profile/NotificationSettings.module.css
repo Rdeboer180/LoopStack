@@ -8,8 +8,8 @@
 .warnNote {
   font-size: var(--text-small);
   line-height: var(--text-small-lh);
-  color: #946800;
-  background: #FEF3DC;
+  color: var(--status-warn-ink);
+  background: var(--status-warn-soft);
   padding: var(--space-3);
   border-radius: var(--radius-input);
   margin: 0;
@@ -190,13 +190,13 @@
 }
 
 .kind_low {
-  color: #8C2424;
+  color: var(--status-alert-ink);
   background: var(--range-low-soft);
 }
 
 .kind_high {
-  color: #946800;
-  background: #FEF3DC;
+  color: var(--status-warn-ink);
+  background: var(--status-warn-soft);
 }
 
 .windowStats {

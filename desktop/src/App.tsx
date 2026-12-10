@@ -17,6 +17,7 @@ import { PeriodControl } from './ui/PeriodControl';
 import { Onboarding } from './views/Onboarding';
 import { unsortedCount, useNotes } from './data/notes';
 import { openSetup, shouldOpenOnLaunch, useSetup } from './data/setup';
+import { openReviewExport } from './data/intent';
 import { parse, toSearch, type Go, type Route, type View } from './nav';
 import { packetParts, useStore, type PacketPart } from './state';
 import { Announcer, GlassCta, ICheck, IChanges, INote, ILibrary, ISpark, ISuggest, IDashboard, IEdit, IRefresh, IReview, IShare, Mark, useAnnounce } from './ui/kit';
@@ -169,14 +170,22 @@ function Shell() {
     openedOnce.current = true;
     if (new URLSearchParams(window.location.search).has('setup') || shouldOpenOnLaunch(setup.saved, setup.facts, setup.hasBridge)) openSetup('data');
   }, [setup.ready, setup.saved, setup.facts, setup.hasBridge]);
-  const nav: { id: View; label: string; icon: ReactNode }[] = [
-    { id: 'dashboard', label: 'My dashboard', icon: <IDashboard /> },
-    { id: 'review', label: 'Care-team review', icon: <IReview /> },
-    { id: 'changes', label: 'Changes', icon: <IChanges /> },
-    { id: 'notes', label: 'Notes', icon: <INote /> },
-    { id: 'suggestions', label: 'Suggestions', icon: <ISuggest /> },
-    { id: 'library', label: 'Feature library', icon: <ILibrary /> },
-    { id: 'assistant', label: 'Build', icon: <ISpark /> },
+  // Grouped in the order the work goes (desktop audit, Dec 6): explore a pattern, build from it
+  // for your own Loop, then share it with your care team. Names are unchanged.
+  const navGroups: { id: string; label: string; items: { id: View; label: string; icon: ReactNode }[] }[] = [
+    { id: 'explore', label: 'Explore', items: [
+      { id: 'dashboard', label: 'My dashboard', icon: <IDashboard /> },
+      { id: 'notes', label: 'Notes', icon: <INote /> },
+    ] },
+    { id: 'loop', label: 'Your Loop', items: [
+      { id: 'suggestions', label: 'Suggestions', icon: <ISuggest /> },
+      { id: 'library', label: 'Feature library', icon: <ILibrary /> },
+      { id: 'assistant', label: 'Build', icon: <ISpark /> },
+      { id: 'changes', label: 'Changes', icon: <IChanges /> },
+    ] },
+    { id: 'care', label: 'Care team', items: [
+      { id: 'review', label: 'Care-team review', icon: <IReview /> },
+    ] },
   ];
   const clinician = route.view === 'review';
   // Notes badge: notes not yet sent anywhere.
@@ -194,8 +203,11 @@ function Shell() {
           <span className="wordmark">LoopStack</span>
         </div>
         <nav aria-label="Main">
-          <ul>
-            {nav.map((n) => (
+          {navGroups.map((g) => (
+          <div key={g.id} className="nav-group">
+          <span className="label nav-group-label" id={`nav-${g.id}`}>{g.label}</span>
+          <ul aria-labelledby={`nav-${g.id}`}>
+            {g.items.map((n) => (
               <li key={n.id}>
                 <button type="button" className="nav-item" title={n.label} aria-current={route.view === n.id ? 'page' : undefined} onClick={() => go({ view: n.id })}>
                   {n.icon}
@@ -206,6 +218,8 @@ function Shell() {
               </li>
             ))}
           </ul>
+          </div>
+          ))}
         </nav>
         <ProfileBar clinician={clinician} go={go} />
       </aside>
@@ -217,7 +231,9 @@ function Shell() {
           <h1 className="top-title">{route.view === 'dashboard' && route.tile ? TILES[route.tile].title : route.view === 'dashboard' && route.edit ? 'Arrange your dashboard' : TITLES[route.view]}</h1>
           {/* One period for every tile; the care-team review keeps its packet's own period. */}
           {route.view === 'dashboard' && !route.edit && !(route.tile && TILES[route.tile].period === false) && <PeriodControl />}
-          {route.view !== 'review' && route.view !== 'dashboard' && <span className="range" aria-label={`Data range ${PERIOD.label}, ${PERIOD.days} days, ${USABLE_N} usable`}>
+          {/* Suggestions' paths sit beside the title; the period moves into each path's header. */}
+          {route.view === 'suggestions' && <span id="topbar-paths" className="topbar-actions" />}
+          {route.view !== 'review' && route.view !== 'dashboard' && route.view !== 'suggestions' && <span className="range" aria-label={`Data range ${PERIOD.label}, ${PERIOD.days} days, ${USABLE_N} usable`}>
             <span className="strong">{PERIOD.label}</span> · {PERIOD.days} days, {USABLE_N} usable
           </span>}
           <span className="spacer" />
@@ -285,7 +301,7 @@ function Shell() {
           <Suspense fallback={<p className="caption view-loading" role="status">Loading…</p>}>
           {route.view === 'review' && <Review route={route} go={go} />}
           {route.view === 'changes' && <Changes />}
-          {route.view === 'suggestions' && <Suggestions go={go} />}
+          {route.view === 'suggestions' && <Suggestions go={go} path={route.path} />}
           {route.view === 'notes' && <Notes go={go} />}
           {route.view === 'library' && <Library />}
           {route.view === 'assistant' && <Assistant />}
@@ -343,6 +359,7 @@ function Share({ go }: { go: Go }) {
               <p className="small ink">{PATIENT.clinician} can read it now, shared {packet.shared}. It’s a snapshot of {PERIOD.label}; nothing updates on its own.</p>
               <div className="row">
                 <button type="button" className="solid-btn" onClick={() => { setOpen(false); go({ view: 'review', patient: PATIENTS[0].id, section: 'glucose' }); }}>See it as your care team does</button>
+                <button type="button" className="quiet-btn" onClick={() => { setOpen(false); openReviewExport(); go({ view: 'review', patient: PATIENTS[0].id, section: 'glucose' }); }}>Save or email the PDF</button>
                 <button type="button" className="quiet-btn" onClick={() => setOpen(false)}>Close</button>
               </div>
             </>

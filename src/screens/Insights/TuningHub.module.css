@@ -37,8 +37,8 @@
 }
 
 .pill_limited {
-  color: #946800;
-  background: #FEF3DC;
+  color: var(--status-warn-ink);
+  background: var(--status-warn-soft);
 }
 
 .pill_unusable {
@@ -66,17 +66,17 @@
   font-size: var(--text-display);
   line-height: var(--text-display-lh);
   letter-spacing: var(--text-display-tracking);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink-900);
 }
 
 .ratio_sensitive {
-  color: #8C2424;
+  color: var(--status-alert-ink);
 }
 
 .ratio_resistant {
-  color: #946800;
+  color: var(--status-warn-ink);
 }
 
 .ratio_as_expected {
@@ -84,7 +84,7 @@
 }
 
 .ratio_building {
-  color: var(--ink-300);
+  color: var(--ink-600);
 }
 
 .ratioCaption {
@@ -164,11 +164,11 @@
 }
 
 .hourUp {
-  background: #E0A11C;
+  background: var(--graph-insulin);
 }
 
 .hourDown {
-  background: #C25454;
+  background: var(--hour-less-mark);
 }
 
 .hourValue {
@@ -184,11 +184,11 @@
 }
 
 .hourArrow {
-  color: var(--ink-300);
+  color: var(--ink-500);
 }
 
 .hourNoData {
-  color: var(--ink-300);
+  color: var(--ink-600);
 }
 
 /* ── ISF / carb ratio rows ───────────────────────────────────────────────── */
@@ -237,7 +237,7 @@
   font-size: var(--text-title);
   line-height: var(--text-title-lh);
   letter-spacing: var(--text-title-tracking);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink-900);
 }
@@ -250,7 +250,7 @@
 
 .paramArrow {
   font-size: var(--text-body);
-  color: var(--ink-300);
+  color: var(--ink-500);
 }
 
 /* Sits directly after the second value rather than being pushed to the right
@@ -290,8 +290,8 @@
 .warnNote {
   font-size: var(--text-small);
   line-height: var(--text-small-lh);
-  color: #946800;
-  background: #FEF3DC;
+  color: var(--status-warn-ink);
+  background: var(--status-warn-soft);
   padding: var(--space-3);
   border-radius: var(--radius-input);
   margin: 0;
@@ -346,7 +346,7 @@
 }
 
 .rosterArrow {
-  color: var(--ink-300);
+  color: var(--ink-600);
   font-size: var(--text-small);
 }
 
@@ -366,5 +366,5 @@
 .rosterEvidence {
   font-size: var(--text-label);
   line-height: var(--text-label-lh);
-  color: var(--ink-300);
+  color: var(--ink-600);
 }

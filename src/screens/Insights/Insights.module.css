@@ -568,4 +568,4 @@
   font-variant-numeric: tabular-nums;
 }
 
-.colItemHi .colLabel { color: var(--ink-900); font-weight: 700; }
+.colItemHi .colLabel { color: var(--ink-900); font-weight: 600; }

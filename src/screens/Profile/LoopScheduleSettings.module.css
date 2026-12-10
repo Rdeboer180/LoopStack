@@ -12,8 +12,8 @@
 }
 
 .capturedStale {
-  background: #FEF3DC;
-  color: #946800;
+  background: var(--status-warn-soft);
+  color: var(--status-warn-ink);
 }
 
 .confirmBtn {
@@ -41,7 +41,7 @@
 .staleWarn {
   font-size: var(--text-small);
   line-height: var(--text-small-lh);
-  color: #946800;
+  color: var(--status-warn-ink);
   margin: 0;
 }
 
@@ -159,7 +159,7 @@
 }
 
 .dash {
-  color: var(--ink-400);
+  color: var(--ink-500);
   flex: none;
 }
 

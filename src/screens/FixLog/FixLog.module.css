@@ -175,7 +175,7 @@
 }
 
 .changeArrow {
-  color: var(--ink-300);
+  color: var(--ink-500);
   font-weight: 500;
 }
 
@@ -288,7 +288,7 @@
 .btnPrimary {
   background: var(--brand-primary);
   border-color: var(--brand-primary);
-  color: #fff;
+  color: var(--ink-900);
   flex: 1;
 }
 

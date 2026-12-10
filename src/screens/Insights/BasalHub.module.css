@@ -73,12 +73,12 @@
 }
 
 .verdict_drifts_up {
-  color: #946800;
-  background: #FEF3DC;
+  color: var(--status-warn-ink);
+  background: var(--status-warn-soft);
 }
 
 .verdict_drifts_down {
-  color: #8C2424;
+  color: var(--status-alert-ink);
   background: var(--range-low-soft);
 }
 

@@ -22,3 +22,24 @@ export const takeCareNotes = () => {
   if (v) setTimeout(() => { careNotes = false; }, 0);
   return v;
 };
+
+// A tile's detail page → Build: the pattern the person was looking at becomes the
+// start of the feature description. An observation only, never a therapy value
+// (SAFE-5): the person writes the feature; the draft still goes through SAFE-3.
+let buildFrom: string | null = null;
+export const openBuildFrom = (pattern: string) => { buildFrom = pattern; };
+export const takeBuildFrom = () => {
+  const v = buildFrom;
+  if (v) setTimeout(() => { buildFrom = null; }, 0);
+  return v;
+};
+
+// Share → "Save or email the PDF": open the review with its Save as PDF button focused.
+// Nothing is saved or sent until the person presses it.
+let reviewExport = false;
+export const openReviewExport = () => { reviewExport = true; };
+export const takeReviewExport = () => {
+  const v = reviewExport;
+  if (v) setTimeout(() => { reviewExport = false; }, 0);
+  return v;
+};

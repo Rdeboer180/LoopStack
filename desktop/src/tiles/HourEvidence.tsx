@@ -52,7 +52,9 @@ function WeekStrip({ grid, weekday, hour, onPick }: { grid: Grid; weekday: numbe
 
 export function HourEvidence({ route, go }: FaceProps) {
   const grid = DATA.WEEKDAY_GRID;
-  const weekday = route.evidence?.weekday ?? HEADS_UP?.weekday ?? DAY.weekday;
+  // A slice of "every day" (7) has no single weekday row here: keep the default row, take the hour.
+  const ev = route.evidence;
+  const weekday = ev && ev.weekday <= 6 ? ev.weekday : HEADS_UP?.weekday ?? DAY.weekday;
   const hour = route.evidence?.hour ?? HEADS_UP?.stretch[0] ?? 12;
   const day = grid.days[weekday];
   const selected = day.hours[hour];

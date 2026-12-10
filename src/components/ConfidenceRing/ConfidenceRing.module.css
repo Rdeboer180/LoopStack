@@ -50,15 +50,15 @@
 }
 
 .tier_learning {
-  color: var(--confidence-learning, #c65a2c);
+  color: var(--confidence-learning);
 }
 
 .tier_building {
-  color: var(--confidence-building, #d98628);
+  color: var(--confidence-building);
 }
 
 .tier_actionable {
-  color: var(--confidence-actionable, #7a9420);
+  color: var(--confidence-actionable);
 }
 
 .tier_ready {

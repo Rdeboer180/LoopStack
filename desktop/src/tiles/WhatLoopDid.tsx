@@ -11,6 +11,8 @@ import { balance, findPatterns, hourRows, type Balance, type HourRow, type Patte
 import { loopPatternInputs } from '../data/loopPatterns';
 import type { FaceProps } from './faces';
 import { Reveal } from '../ui/kit';
+import { lookAt } from '../ui/Slice';
+import type { Go } from '../nav';
 import './whatloopdid.css';
 import { BANDS } from '../data/ranges';
 import { glucose as gv, glucoseU as gvu } from '@/lib/glucoseUnits';
@@ -230,7 +232,7 @@ function DayRow({ d, p }: { d: Pattern['days'][number]; p: Pattern }) {
   );
 }
 
-function PatternCard({ p, rows, rank }: { p: Pattern; rows: HourRow[]; rank: number | null }) {
+function PatternCard({ p, rows, rank, go }: { p: Pattern; rows: HourRow[]; rank: number | null; go?: Go }) {
   const [open, setOpen] = useState(false);
   const id = `wld-${p.kind}-${p.start}`;
   const work = workoutLine(p);
@@ -257,6 +259,8 @@ function PatternCard({ p, rows, rank }: { p: Pattern; rows: HourRow[]; rank: num
       <button type="button" className="text-btn wld-expand" aria-expanded={open} aria-controls={`${id}-more`} onClick={() => setOpen((o) => !o)}>
         {open ? 'Hide the days' : `See the ${p.weekday != null ? WD_LONG[p.weekday] + 's' : 'days'}, one by one`}
       </button>
+      {/* Carry this stretch to the other tiles (ui/Slice): Day tracker, Hour by hour, Weekday by hour. */}
+      {go && <button type="button" className="text-btn wld-slice" onClick={() => lookAt(go, { weekday: p.weekday ?? 7, hour: p.start, end: p.end })}>Look at {rangeLabel(p.start, p.end)}{p.weekday != null ? ` on ${WD_LONG[p.weekday]}s` : ''} across tiles</button>}
       <Reveal open={open}>
         <div id={`${id}-more`} className="wld-more">
           <WindowChart p={p} />
@@ -327,7 +331,7 @@ export function WhatLoopDidGlance({ h }: FaceProps) {
   );
 }
 
-export function WhatLoopDidDetail() {
+export function WhatLoopDidDetail({ go }: Partial<FaceProps> = {}) {
   const { bal, patterns, rows, other } = useModel();
   const [every, setEvery] = useState(false);
   const est = patterns.filter((p) => p.established);
@@ -351,12 +355,12 @@ export function WhatLoopDidDetail() {
           <DotKey />
         </div>
         <p className="caption">Most consistent first. A time of day shows here when it happened on at least 5 days, or 3 of the same weekday.</p>
-        {est.map((p, i) => <PatternCard key={`${p.kind}-${p.start}`} p={p} rows={rows} rank={i + 1} />)}
+        {est.map((p, i) => <PatternCard key={`${p.kind}-${p.start}`} p={p} rows={rows} rank={i + 1} go={go} />)}
         {!est.length && <p className="small">No time of day stood out.</p>}
         {tent.length > 0 && (
           <>
             <h3 className="label">Not enough yet</h3>
-            {tent.map((p) => <PatternCard key={`${p.kind}-${p.start}`} p={p} rows={rows} rank={null} />)}
+            {tent.map((p) => <PatternCard key={`${p.kind}-${p.start}`} p={p} rows={rows} rank={null} go={go} />)}
           </>
         )}
         <p className="small">In the other {other} hours, delivery was within 15% of scheduled on most days.</p>

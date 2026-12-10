@@ -55,7 +55,7 @@
   font-size: var(--text-display);
   line-height: var(--text-display-lh);
   letter-spacing: var(--text-display-tracking);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink-900);
 }
@@ -126,7 +126,7 @@
   min-width: 28px;
   font-size: var(--text-title);
   line-height: var(--text-title-lh);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink-900);
 }
@@ -230,7 +230,7 @@
 .itemCategory {
   font-size: var(--text-label);
   line-height: var(--text-label-lh);
-  color: var(--ink-300);
+  color: var(--ink-600);
 }
 
 .itemLink {

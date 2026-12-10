@@ -21,9 +21,9 @@ const LEVEL_DEFAULT_SCORE: Record<ConfidenceLevel, number> = {
 };
 
 const TIER_COLOR: Record<ConfidenceTier, string> = {
-  learning: 'var(--confidence-learning, #c65a2c)',
-  building: 'var(--confidence-building, #d98628)',
-  actionable: 'var(--confidence-actionable, #a4bf3d)',
+  learning: 'var(--confidence-learning)',
+  building: 'var(--confidence-building)',
+  actionable: 'var(--confidence-actionable)',
   ready: 'var(--confidence-ready, var(--brand-primary))',
 };
 

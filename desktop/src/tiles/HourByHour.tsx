@@ -3,7 +3,8 @@
 // from the same per-day hourly medians What Loop did uses (HOURLY_G), sliced by the shared day
 // picker. An hour with fewer than 5 days of readings shows nothing rather than a guess.
 // Observations only (SAFE-1): what the hours did, never what to change.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { slicePick } from '../ui/Slice';
 import { DAYS, HOURLY_G, PERIOD } from '../data/current';
 import { hourName } from '../data/derive';
 import { DayPicker, dayPickName, downloadCsv, FocusBar, inPick, type DayPick, type FocusView } from '../ui/Focus';
@@ -100,8 +101,10 @@ function summary(rows: HourRow[], pick: DayPick): string {
   return `Lowest at ${hourName(lo.hour)}, ${gvu(lo.median)}; highest at ${hourName(hi.hour)}, ${gv(hi.median)}.${tail}`;
 }
 
-export function HourByHourGlance({ go }: FaceProps) {
-  const [pick, setPick] = useState<DayPick>('all');
+export function HourByHourGlance({ go, route }: FaceProps) {
+  const slice = slicePick(route.evidence);
+  const [pick, setPick] = useState<DayPick>(slice ?? 'all');
+  useEffect(() => { if (slice) setPick(slice); }, [slice]);
   const rows = hourRows(DAYS, HOURLY_G, pick);
   return (
     <div className="face">
@@ -115,8 +118,11 @@ export function HourByHourGlance({ go }: FaceProps) {
   );
 }
 
-export function HourByHourDetail() {
-  const [pick, setPick] = useState<DayPick>('all');
+export function HourByHourDetail({ route }: FaceProps) {
+  // Opens on the slice picked elsewhere (ui/Slice); picking a day here stays local.
+  const slice = slicePick(route.evidence);
+  const [pick, setPick] = useState<DayPick>(slice ?? 'all');
+  useEffect(() => { if (slice) setPick(slice); }, [slice]);
   // The shape first (C2: pattern before raw rows); the table is one press away.
   const [view, setView] = useState<FocusView>('chart');
   const rows = hourRows(DAYS, HOURLY_G, pick);

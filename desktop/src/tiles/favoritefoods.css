@@ -311,3 +311,10 @@ html.ls-tile-back::view-transition-new(ff-chart) { animation: ls-fade-in 160ms c
    scrolls into view behind the pill. Same layout at rest: its padding offsets its margin. */
 .detail-page:has(> .ff) > .detail-head { position: sticky; top: calc(-1 * var(--space-6)); z-index: 3; margin: calc(-1 * var(--space-6)) 0 calc(-1 * var(--space-4)); padding: var(--space-6) 0 var(--space-4); background: var(--canvas); }
 .detail-page:has(> .ff) > .detail-head .back-btn { box-shadow: var(--shadow-card); }
+
+/* What Loop did after you ate (MealInsulin.tsx): solid, beside the glucose it explains. */
+.ff-insulin { padding-top: var(--space-3); border-top: 1px solid var(--ink-200); }
+.ff-insulin-chart { height: 230px; }
+.ff-insulin-table { width: 100%; border-collapse: collapse; font-size: var(--text-small); font-variant-numeric: tabular-nums; margin-top: var(--space-2); }
+.ff-insulin-table :is(th, td) { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--ink-200); color: var(--ink-900); }
+.ff-insulin-table thead th { color: var(--ink-700); font-weight: 500; }

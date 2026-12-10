@@ -12,7 +12,7 @@ import { githubBridge, setLoopBuild, useLoopBuild, type Commit } from '../data/l
 import { Segmented, useAnnounce } from '../ui/kit';
 import { Diff } from '../ui/Diff';
 import { NextBuild } from './NextBuild';
-import { takeNextBuild } from '../data/intent';
+import { takeBuildFrom, takeNextBuild } from '../data/intent';
 import { AiConnector } from './Other';
 
 // Nov 25: Chat and Ask about your data moved out. An assistant you connect under
@@ -34,6 +34,8 @@ export function Assistant() {
   const [connectionError, setConnectionError] = useState(false);
   // Suggestions → Build opens straight on Build notes.
   const [tab, setTab] = useState<Tab>(() => (takeNextBuild() ? 'next' : 'build'));
+  // A detail page's "Build a feature from this" opens Build with that pattern as the start.
+  const [seed] = useState(() => takeBuildFrom() ?? '');
   useEffect(() => {
     let active = true;
     const read = () => { if (ai) void ai.config().then(c => { if (active) setConnected(c.connected); }).catch(() => {
@@ -47,7 +49,7 @@ export function Assistant() {
 
   if (!ai) {
     if (tab === 'next') return <div className="stack-16" style={{ width: '100%' }}><Segmented label="Mode" items={MODES} value={tab} onChange={setTab} /><NextBuild aiReady={false} /></div>;
-    return <div className="stack-16" style={{ width: '100%' }}><Segmented label="Mode" items={MODES} value={tab} onChange={setTab} /><div className="page-cols"><section className="panel stack-12"><h2 className="title">Draft features for your Loop</h2><p className="small">The LoopStack desktop app can use your own Anthropic API key to draft features for your Loop. Open the desktop app and add your key under Settings → Anthropic API key to use it.</p><AskElsewhere /></section></div></div>;
+    return <div className="stack-16" style={{ width: '100%' }}><Segmented label="Mode" items={MODES} value={tab} onChange={setTab} /><div className="page-cols"><section className="panel stack-12"><h2 className="title">Draft features for your Loop</h2><p className="small">The LoopStack desktop app can use your own Anthropic API key to draft features for your Loop. Open the desktop app and add your key under Settings → Anthropic API key to use it.</p>{seed && <p className="small seed-note"><b className="strong">Starting from</b> {seed.split('\n')[0]}</p>}<AskElsewhere /></section></div></div>;
   }
   if (connected === false) {
     // A preview of each mode until a key is added: nothing can be sent.
@@ -55,7 +57,7 @@ export function Assistant() {
       <div className="stack-16" style={{ width: '100%' }}>
         <section className="panel preview-note"><p className="small" role={connectionError ? 'alert' : undefined}><b className="strong">{connectionError ? 'Connection unavailable.' : 'Preview.'}</b> {connectionError ? 'Open Settings → Anthropic API key to check your connection. Nothing has been sent.' : 'Add your Anthropic API key to draft features. LoopStack uses your own key; nothing is sent until you ask.'}</p><AskElsewhere /></section>{!connectionError && <AiConnector />}
         <Segmented label="Mode" items={MODES} value={tab} onChange={setTab} />
-        {tab === 'next' ? <NextBuild aiReady={false} /> : <BuildPreview />}
+        {tab === 'next' ? <NextBuild aiReady={false} /> : <BuildPreview seed={seed} />}
       </div>
     );
   }
@@ -63,7 +65,7 @@ export function Assistant() {
   return (
     <div className="stack-16" style={{ width: '100%' }}>
       <Segmented label="Mode" items={MODES} value={tab} onChange={setTab} />
-      {tab === 'next' ? <NextBuild aiReady /> : <Build />}
+      {tab === 'next' ? <NextBuild aiReady /> : <Build seed={seed} />}
       <AskElsewhere />
     </div>
   );
@@ -164,14 +166,14 @@ export function Chat({ locked = false, extra, title = 'Chat about your Loop', in
   );
 }
 
-function BuildPreview() {
+function BuildPreview({ seed = '' }: { seed?: string }) {
   return (
     <div className="page-cols">
       <section className="panel stack-12" aria-labelledby="build-prev-h">
         <h2 id="build-prev-h" className="title">Build a feature</h2>
         <p className="small">Describe a change to your Loop. Claude picks the source files it needs and drafts the change. You read every line before anything is committed to your Loop branch, and nothing reaches your phone until you build and install it.</p>
         <label className="sr-only" htmlFor="ai-d-prev">The feature</label>
-        <textarea id="ai-d-prev" className="ai-input" rows={4} disabled placeholder="For example: show the pod’s age in hours next to the pump icon on the status screen." />
+        <textarea id="ai-d-prev" className="ai-input" rows={4} disabled value={seed} readOnly placeholder="For example: show the pod’s age in hours next to the pump icon on the status screen." />
         <div className="row wrap"><button type="button" className="solid-btn" disabled>Draft it</button></div>
         <p className="caption">Needs your Anthropic API key and your Loop connected, both under Settings. Never drafted: changes to therapy settings or guardrails, or removing confirmations.</p>
       </section>
@@ -182,13 +184,13 @@ function BuildPreview() {
 
 type Step = 'describe' | 'review' | 'dosing' | 'done';
 
-function Build() {
+function Build({ seed = '' }: { seed?: string }) {
   const ai = aiBridge()!;
   const gh = githubBridge();
   const build = useLoopBuild();
   const announce = useAnnounce();
   const [ghConnected, setGh] = useState<boolean | null>(null);
-  const [description, setDescription] = useState('');
+  const [description, setDescription] = useState(seed);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Extract<Awaited<ReturnType<typeof ai.draft>>, { ok: true }> | null>(null);

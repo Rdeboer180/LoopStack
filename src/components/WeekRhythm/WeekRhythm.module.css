@@ -57,7 +57,7 @@
 
 .ringText {
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 600;
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -78,7 +78,7 @@
 
 .today .dayLabel {
   color: var(--accent-info-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .today .ring {

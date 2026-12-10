@@ -31,8 +31,8 @@
 }
 
 .surface_code {
-  color: #4E7FC8;
-  background: rgba(90, 140, 220, 0.14);
+  color: var(--accent-info-ink);
+  background: var(--accent-info-soft);
 }
 
 .surface_behaviour {

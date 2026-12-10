@@ -124,8 +124,8 @@ Three variants only. All are pill-shaped (`border-radius: 999px`), full-width by
 - Color pairs:
   - Neutral: `--surface-2` bg + `--ink-500` text
   - Brand: `--brand-primary-soft` bg + `--brand-primary-hover` text
-  - Warning: `#FEF3DC` bg + `#946800` text
-  - Alert: `#FDE8E8` bg + `#8C2424` text
+  - Warning: `--status-warn-soft` bg + `--status-warn-ink` text
+  - Alert: `--status-alert-soft` bg + `--status-alert-ink` text
 
 ### App header (in-app)
 

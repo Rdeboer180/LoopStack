@@ -96,12 +96,12 @@
 
 .status_live {
   background: var(--brand-primary);
-  color: #fff;
+  color: var(--ink-900);
 }
 
 .status_partial {
   background: var(--range-high-soft);
-  color: #B57612;
+  color: var(--status-warn-ink);
 }
 
 .status_soon {

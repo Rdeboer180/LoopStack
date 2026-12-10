@@ -6,6 +6,7 @@
 //   ?view=dashboard&tile=what-loop-did&detail=1   a tile's detail face
 //   ?view=review&patient=sam&section=loop   the care-team review
 //   ?view=suggestions                       suggestions, tracked to confidence
+//   ?view=suggestions&path=settings         one path: meals (favorite foods), settings, profiles
 //   ?view=notes                             your notes, to sort for the endo or LoopStack
 //   ?view=library                           the feature library
 //   ?reset=1                                clear the saved layout
@@ -15,9 +16,13 @@ import { ALL_KINDS, PRESET_IDS, type PresetId, type TileKind } from './layout/mo
 
 export type View = 'dashboard' | 'review' | 'notes' | 'changes' | 'suggestions' | 'library' | 'assistant' | 'settings';
 const VIEWS: View[] = ['dashboard', 'review', 'notes', 'changes', 'suggestions', 'library', 'assistant', 'settings'];
+/** Suggestions' three paths: favorite-food meal patterns, therapy settings, Loop presets (profiles). */
+export type SuggPath = 'meals' | 'settings' | 'profiles';
+export const SUGG_PATHS: SuggPath[] = ['meals', 'settings', 'profiles'];
 const SECTIONS: ReviewSection[] = ['glucose', 'loop', 'changes', 'trends', 'notes'];
 
-export interface HourSelection { weekday: number; hour: number }
+/** The slice of the week being looked at, carried across tiles: a weekday (0 = Sunday … 6, or 7 for every day), an hour, and optionally where the stretch ends. */
+export interface HourSelection { weekday: number; hour: number; end?: number }
 
 export interface Route {
   evidence?: HourSelection;
@@ -30,6 +35,8 @@ export interface Route {
   /** What Loop did: hours or 3-hour blocks, and the selected column. */
   mode: Mode;
   sel: number;
+  /** Suggestions: the open path. Unset opens on the path that has the most to act on. */
+  path?: SuggPath;
 }
 
 export interface Boot {
@@ -53,8 +60,10 @@ export function parse(search: string): Boot {
   const p = q.get('preset');
   const wd = q.get('weekday') ?? '';
   const hr = q.get('hour') ?? '';
-  const evidence = /^[0-6]$/.test(wd) && /^(?:[0-9]|1[0-9]|2[0-3])$/.test(hr) &&
-    (view === 'dashboard' || view === 'assistant') ? { weekday: Number(wd), hour: Number(hr) } : undefined;
+  const to = q.get('to') ?? '';
+  const end = /^(?:[1-9]|1[0-9]|2[0-4])$/.test(to) && Number(to) > Number(hr) ? Number(to) : undefined;
+  const evidence = /^[0-7]$/.test(wd) && /^(?:[0-9]|1[0-9]|2[0-3])$/.test(hr) &&
+    (view === 'dashboard' || view === 'assistant') ? { weekday: Number(wd), hour: Number(hr), ...(end ? { end } : {}) } : undefined;
   return {
     route: {
       view,
@@ -65,6 +74,7 @@ export function parse(search: string): Boot {
       section: (SECTIONS as string[]).includes(s ?? '') ? (s as ReviewSection) : 'glucose',
       mode,
       sel: int(q.get('sel'), 0, mode === 'blocks' ? 7 : 23, mode === 'blocks' ? 2 : 7),
+      ...(view === 'suggestions' && (SUGG_PATHS as string[]).includes(q.get('path') ?? '') ? { path: q.get('path') as SuggPath } : {}),
     },
     preset: p && (PRESET_IDS as string[]).includes(p) ? (p as PresetId) : null,
     reset: q.get('reset') === '1',
@@ -77,6 +87,7 @@ export function toSearch(r: Route): string {
   if (r.evidence && (r.view === 'dashboard' || r.view === 'assistant')) {
     q.set('weekday', String(r.evidence.weekday));
     q.set('hour', String(r.evidence.hour));
+    if (r.evidence.end) q.set('to', String(r.evidence.end));
   }
   if (r.view === 'dashboard') {
     if (r.edit) q.set('edit', '1');
@@ -89,6 +100,7 @@ export function toSearch(r: Route): string {
       }
     }
   }
+  if (r.view === 'suggestions' && r.path) q.set('path', r.path);
   if (r.view === 'review') {
     q.set('patient', r.patient);
     if (r.section !== 'glucose') q.set('section', r.section);

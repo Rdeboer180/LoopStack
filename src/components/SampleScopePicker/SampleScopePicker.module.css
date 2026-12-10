@@ -144,7 +144,7 @@
   border-color: transparent;
   background: var(--brand-primary-soft);
   color: var(--brand-primary-hover);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* What the sample resolved to, not what was asked for. */

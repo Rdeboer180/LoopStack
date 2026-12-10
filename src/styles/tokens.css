@@ -40,6 +40,12 @@
   --accent-info-hover: #325B8A;
   --accent-info-soft: #EAF0F7;
   --accent-info-ink: #2B527D;      /* text-safe on light grounds (AA on white) */
+  /* Status pairs for badges and inline notes (docs/visual-system.md, Badges).
+     Not glucose colours: use --range-*-ink where a value means glucose. */
+  --status-warn-soft: #FEF3DC;
+  --status-warn-ink: #946800;      /* 4.5:1 on --status-warn-soft */
+  --status-alert-soft: #FDE8E8;
+  --status-alert-ink: #8C2424;     /* 8.8:1 on white */
 
   /* Mark-only gradient (logo mark, never UI) */
   --mark-gradient-start: #6DCE3F;
@@ -217,6 +223,10 @@
   --accent-info-ink: #A9CBF4;
   --range-low-ink: #FF8A80;
   --range-high-ink: #F0B429;
+  --status-warn-soft: #3A2F14;
+  --status-warn-ink: #F0C25A;
+  --status-alert-soft: #3E2222;
+  --status-alert-ink: #FF9A90;
   --shadow-tile: none;
   --accent-info-soft: #203448;
   --glass-neutral-fill: rgba(27, 34, 41, 0.92);

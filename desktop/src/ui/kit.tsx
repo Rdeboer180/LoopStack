@@ -20,6 +20,9 @@ export const ILibrary = () => icon(<><rect x="3" y="3" width="6" height="6" rx="
 export const ISpark = () => icon(<><path d="M10 3v4M10 13v4M3 10h4M13 10h4" /><path d="M5.5 5.5l2 2M12.5 12.5l2 2M14.5 5.5l-2 2M7.5 12.5l-2 2" /></>);
 export const IShare = () => icon(<path d="M10 3v10M6 7l4-4 4 4M4 12v4h12v-4" />);
 export const INote = () => icon(<><path d="M5 3.5h8l2.5 2.5V16.5H5z" /><path d="M8 9h5M8 12h5" /></>);
+export const IMeal = () => icon(<><circle cx="11.5" cy="10" r="5" /><circle cx="11.5" cy="10" r="2.2" /><path d="M3.5 3v14M2.5 3v3.5a1 1 0 0 0 2 0V3" /></>);
+/** Loop presets: stacked layers. */
+export const IPresets = () => icon(<><path d="M10 3l7 3.5-7 3.5-7-3.5z" /><path d="M3 10l7 3.5 7-3.5" /><path d="M3 13.5l7 3.5 7-3.5" /></>);
 export const ISuggest = () => icon(<><path d="M7.5 14.5h5M8 17h4" /><path d="M10 3a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9z" /></>);
 export const IPdf = () => icon(<><path d="M5 3h7l3 3v11H5z" /><path d="M10 8v6M7.5 11.5L10 14l2.5-2.5" /></>);
 export const IMail = () => icon(<><rect x="3" y="5" width="14" height="10" rx="1.5" /><path d="M3.5 6l6.5 5 6.5-5" /></>);

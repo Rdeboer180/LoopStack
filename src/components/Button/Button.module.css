@@ -31,11 +31,11 @@
 }
 
 .primary:hover:not(:disabled) {
-  background: #1c2128;
+  background: color-mix(in srgb, var(--ink-900) 92%, var(--surface-0));
 }
 
 .primary:active:not(:disabled) {
-  background: #000;
+  background: color-mix(in srgb, var(--ink-900) 80%, black);
 }
 
 .secondary {

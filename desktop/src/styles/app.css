@@ -102,6 +102,9 @@ svg text { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 var(--space-2); min-height: 44px; }
 .wordmark { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
 .sidebar nav ul { display: flex; flex-direction: column; gap: 2px; }
+/* The nav reads in the order the work goes: explore a pattern, build from it, share it. */
+.sidebar nav { display: flex; flex-direction: column; gap: var(--space-4); }
+.nav-group-label { display: block; padding: 0 12px var(--space-1); }
 .nav-item {
   width: 100%;
   min-height: 44px;
@@ -403,6 +406,9 @@ svg text { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
   /* Icon-only nav keeps its names for screen readers. */
   .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .nav-item { justify-content: center; padding: 0; }
+  /* Icon-only: the group names stay for screen readers; a hairline marks the break. */
+  .nav-group-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; }
+  .nav-group + .nav-group { border-top: 1px solid var(--ink-200); padding-top: var(--space-4); }
   .brand { justify-content: center; padding: 0; }
   .role { align-items: center; padding: var(--space-3) 0 0; }
   .range { display: none; }
@@ -471,6 +477,13 @@ textarea {
 
 .detail-page { display: flex; flex-direction: column; gap: var(--space-4); }
 .detail-head { gap: var(--space-4); }
+/* After the detail: ask, track, build, export (DetailNext). Quiet, solid, below the data. */
+.detail-next { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--ink-200); }
+.detail-next .caption { max-width: 64ch; }
+/* The slice carried across tiles (ui/Slice): solid, quiet, one line under the bar. */
+.slice-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); background: var(--surface-0); border: 1px solid var(--ink-200); border-radius: var(--radius-input); }
+.slice-bar .slice-jumps { gap: var(--space-1) var(--space-3); }
+.slice-bar .slice-clear { margin-left: auto; }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-5); align-items: start; }
 .panel { background: var(--surface-0); border: 1px solid var(--ink-200); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-5); min-width: 0; }
 .panel.empty { display: flex; flex-direction: column; gap: var(--space-3); max-width: 640px; }
@@ -1278,3 +1291,37 @@ details[open]::details-content { block-size: auto; opacity: 1; transition-durati
 .tile.arrange .tile-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 14px; }
 /* A focused resize handle shows itself, not only on hover. */
 .tile.arrange .resize-handle:focus-visible { background: var(--surface-0); border-color: var(--ink-200); color: var(--ink-900); outline: 2px solid var(--glass-focus-ring); outline-offset: 2px; opacity: 1; }
+
+/* ------------------------------------------------------------ suggestions: paths (Dec 9, option B)
+   Meal patterns, Settings and Profiles as a switcher in the top bar. Each path
+   names its source and count; Settings is marked in ink (not amber: amber is
+   Caveated on the same cards). Each path's cards carry their own evidence
+   picture, so the split holds below the bar too. */
+.sugg-paths { display: inline-flex; gap: 2px; padding: 3px; border-radius: 16px; min-width: 0; }
+.sugg-paths button {
+  min-height: 48px; padding: 0 14px 0 8px; display: flex; align-items: center; gap: 10px; text-align: left;
+  border: 1px solid transparent; border-radius: 13px; background: none; color: var(--ink-700);
+}
+.sugg-paths button[aria-pressed='true'] { background: var(--surface-0); border-color: color-mix(in srgb, var(--ink-900) 12%, transparent); color: var(--ink-900); }
+.sugg-path-icon, .sugg-path-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-1); color: var(--ink-900); }
+.sugg-path-icon { width: 30px; height: 30px; border-radius: 9px; }
+.sugg-path-badge { width: 40px; height: 40px; border-radius: 12px; }
+:is(.sugg-paths button.attn .sugg-path-icon, .sugg-path-badge.attn) { background: var(--ink-900); color: var(--surface-0); }
+.sugg-path-text { display: flex; flex-direction: column; gap: 1px; white-space: nowrap; }
+.sugg-path-name { font-size: 14px; line-height: 18px; font-weight: 600; color: var(--ink-900); }
+.sugg-path-sub { font-size: 12px; line-height: 16px; color: var(--ink-700); display: inline-flex; align-items: center; gap: 5px; }
+.sugg-path-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-900); }
+/* Narrow windows keep each path's name and drop the second line. */
+@media (max-width: 1240px) { .sugg-path-sub { display: none; } .sugg-paths button { min-height: 44px; } }
+
+.sugg-pic { flex: 0 0 200px; display: flex; flex-direction: column; gap: 4px; align-self: center; }
+.sugg-pic-legend { display: flex; justify-content: space-between; color: var(--ink-700); }
+.sugg-pic-track { position: relative; height: 20px; }
+.sugg-pic-line { position: absolute; left: 0; right: 0; top: 9px; height: 2px; border-radius: 2px; background: var(--surface-2); }
+.sugg-pic-ring, .sugg-pic-dot { position: absolute; top: 3px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; box-sizing: border-box; }
+.sugg-pic-ring { border: 2px solid var(--ink-700); background: var(--surface-0); }
+.sugg-pic-dot { background: var(--ink-900); }
+.sugg-pic-time { position: relative; height: 20px; border-radius: 6px; overflow: hidden; background: var(--surface-1); }
+.sugg-pic-entered { position: absolute; left: 0; top: 0; bottom: 0; background: var(--surface-2); border-right: 2px dashed var(--ink-700); }
+.sugg-pic-observed { position: absolute; top: 3px; bottom: 3px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--ink-900); }
+@media (max-width: 1100px) { .sugg-pic { display: none; } }

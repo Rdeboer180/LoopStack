@@ -15,6 +15,8 @@ import { Glance } from '../ui/Glance';
 import { collapseTo, expandFrom } from '../ui/expand';
 import { onPeriodLoading, periodLoading } from '../data/source';
 import { mostOpened } from '../data/tileOpens';
+import { DetailNext } from '../ui/DetailNext';
+import { SliceBar } from '../ui/Slice';
 import './arrange.css';
 import { IBack, IChevron, IClose, IGrip, IMore, IPin, IPlus, IResize, Menu, useAnnounce, type MenuItem } from '../ui/kit';
 
@@ -64,7 +66,9 @@ function DetailPage({ route, go, kind }: { route: Route; go: Go; kind: TileKind 
         </button>
         {TILES[kind].pinned && <span className="pin-note"><IPin /> Always on your dashboard</span>}
       </div>
+      <SliceBar route={route} go={go} />
       <Detail route={route} go={go} w={12} h={4} />
+      <DetailNext kind={kind} go={go} />
     </div>
   );
 }
@@ -366,6 +370,7 @@ function Canvas({ route, go, layout, setLayout, onPreset, onReset, layouts }: Pr
     return (
       <div className="dash">
         <div className="canvas-wrap">
+          <SliceBar route={route} go={go} />
           <Glance go={go} />
           {loading && <p className="period-loading" role="status">Reading the last {loading} days…</p>}
           <div ref={grid} className={`canvas${loading ? ' loading' : ''}`} aria-busy={loading ? true : undefined} style={{ ['--row-h' as string]: `${ROW_H}px`, ['--gap' as string]: `${GAP}px` }}>

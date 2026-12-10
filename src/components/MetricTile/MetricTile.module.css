@@ -45,7 +45,7 @@
 }
 
 .delta_good { color: var(--brand-primary-hover); background: var(--brand-primary-soft); }
-.delta_bad { color: #8C2424; background: var(--range-low-soft); }
+.delta_bad { color: var(--status-alert-ink); background: var(--range-low-soft); }
 .delta_neutral { color: var(--ink-500); background: var(--surface-2); }
 
 .valueRow {

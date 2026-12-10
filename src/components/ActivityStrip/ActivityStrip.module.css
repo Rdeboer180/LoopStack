@@ -80,7 +80,7 @@
 
 .state_active_now .stateLabel,
 .state_overnight_low_risk .stateLabel {
-  color: #C7494A;
+  color: var(--range-low-ink);
 }
 
 .confidence {
@@ -113,12 +113,12 @@
 .state_active_now .chip,
 .state_overnight_low_risk .chip {
   background: var(--surface-1);
-  color: #C7494A;
+  color: var(--range-low-ink);
 }
 
 .state_recent_hiit .chip {
   background: var(--range-high-soft);
-  color: #B57612;
+  color: var(--range-high-ink);
 }
 
 .state_recent_strength .chip,
