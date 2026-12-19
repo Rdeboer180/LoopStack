@@ -2,6 +2,7 @@
 // lays these out in the order and words a clinician already reads in; the
 // numbers underneath are the same for every style. Observations only (SAFE-1),
 // clinician terms by default (DATA-2).
+import { useStore } from '../state';
 import { AgpChart, bands, TirBar } from '../charts/Agp';
 import { DailyChart } from '../charts/DailyChart';
 import { reviewRead, tldrLines } from '../data/review';
@@ -43,7 +44,8 @@ export function ReviewBlock({ id, ...p }: BlockProps & { id: BlockId }) {
 // ------------------------------------------------------------ glucose
 
 function ReadBlock({ terms, numbered }: { terms: Terms; numbered: boolean }) {
-  const read = reviewRead();
+  const { packet } = useStore();
+  const read = reviewRead().filter(r => r.key !== 'automation' || packet.parts.includes('loop'));
   const label = (k: string, l: string) => (k === 'sensor' ? terms.sensor : k === 'tir' ? terms.tir : k === 'automation' ? terms.automation : l);
   return (
     <section className="panel" aria-labelledby="read-h">
@@ -66,6 +68,7 @@ function ReadBlock({ terms, numbered }: { terms: Terms; numbered: boolean }) {
 
 /** Summary statistics as a row of tiles: mean, GMI, CV, sensor use, days. */
 function StatsBlock({ terms }: { terms: Terms }) {
+  const { packet } = useStore();
   const stats = [
     { k: 'mean', label: terms.mean, value: `${READ.meanMgdl}`, unit: 'mg/dL' },
     { k: 'gmi', label: terms.gmi, value: `${READ.gmiPct}`, unit: '%' },
@@ -80,7 +83,7 @@ function StatsBlock({ terms }: { terms: Terms }) {
         <span className="caption">{PERIOD.label} · {PERIOD.days} days</span>
       </div>
       <dl className="stat-tiles">
-        {stats.map((s) => (
+        {stats.filter(s=>s.k !== 'auto' || packet.parts.includes('loop')).map((s) => (
           <div key={s.k} className="stat-tile">
             <dt className="caption">{s.label}</dt>
             <dd><b className="read-num">{s.value}</b><span className="small"> {s.unit}</span></dd>
@@ -140,11 +143,12 @@ function TirBlock({ terms }: { terms: Terms }) {
 }
 
 function TldrBlock({ onEvidence }: { onEvidence?: (section: string) => void }) {
+  const { packet } = useStore();
   return (
     <section className="panel" aria-labelledby="tldr-h">
       <h3 id="tldr-h" className="label">Visit TLDR · where your input helps most</h3>
       <ul className="tldr">
-        {tldrLines().map((l) => (
+        {tldrLines().filter(l => packet.parts.includes(l.section === 'glucose' ? 'day' : l.section)).map((l) => (
           <li key={l.key}>
             <span className="strong">{l.title}</span>
             <span className="small ink">{l.text}</span>
@@ -390,7 +394,8 @@ function NoteList({ notes }: { notes: CareNote[] }) {
 
 /** Notes the person kept for the care team, since the visit last marked done. Kept on this Mac. */
 function NotesBlock({ go }: { go: Go }) {
-  const [notes] = useCareNotes();
+  const [currentNotes] = useCareNotes();
+  const notes = useStore().packet.careNotes ?? currentNotes;
   const [lastVisit, setLastVisit] = useLastVisit();
   const announce = useAnnounce();
   const { since, before } = splitAtVisit(notes, lastVisit);

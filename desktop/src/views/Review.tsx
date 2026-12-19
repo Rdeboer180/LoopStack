@@ -5,21 +5,27 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { REPORT_STYLES, useReportStyle, type ReportStyle, type StyleId } from '../data/reportStyles';
+import { Requests } from './Requests';
+import { MealTimeline } from '../tiles/MealTimeline';
 import { ReviewBlock } from './reviewBlocks';
 import { DATA, PATIENT, PATIENTS, PERIOD, QUESTION } from '../data/current';
 import type { Go, Route } from '../nav';
-import { useStore } from '../state';
+import { useStore, type PacketPart } from '../state';
 import { Thread } from '../tiles/faces';
 import { IMail, IPdf, TileSelect, useAnnounce } from '../ui/kit';
 
 export function Review({ route, go }: { route: Route; go: Go }) {
   const { packet } = useStore();
   const patient = PATIENTS.find((p) => p.id === route.patient) ?? PATIENTS[0];
+  const packetFlags = PATIENTS[0].flags.filter(flag =>
+    flag === 'Settings changed' ? packet.parts.includes('changes') :
+    flag === 'Question waiting' ? packet.parts.includes('question') : true);
+  if (packet.requests?.length && !packetFlags.includes('Question waiting')) packetFlags.push('Question waiting');
   // One patient (your own packet): no list column; its facts and flags sit in the header instead.
   if (PATIENTS.length === 1) {
     return (
       <div className="review solo">
-        {patient.packet ? <SamReview route={route} go={go} flags={patient.flags} /> : <NoPacket name={patient.name} system={patient.system} last={patient.lastPacket} visit={patient.visit} />}
+        {patient.packet ? <SamReview route={route} go={go} flags={packetFlags} /> : <NoPacket name={patient.name} system={patient.system} last={patient.lastPacket} visit={patient.visit} />}
       </div>
     );
   }
@@ -29,6 +35,7 @@ export function Review({ route, go }: { route: Route; go: Go }) {
         <h2 className="label">{DATA.source === 'synthetic' ? 'This week’s visits' : 'Your packet'}</h2>
         <ul>
           {PATIENTS.map((p) => {
+            const flags = p.id === PATIENTS[0].id ? packetFlags : p.flags;
             const shared = p.id === PATIENTS[0].id ? packet.shared : null;
             return (
               <li key={p.id}>
@@ -37,7 +44,7 @@ export function Review({ route, go }: { route: Route; go: Go }) {
                   <span className="stack">
                     <span className="strong">{p.name}</span>
                     <span className="caption">{shared ? `Packet shared ${shared}` : p.lastPacket ? `Last packet ${p.lastPacket}` : 'No packet yet'}</span>
-                    {p.flags.length > 0 && <span className="flags">{p.flags.map((f) => <span key={f} className="flag">{f}</span>)}</span>}
+                    {flags.length > 0 && <span className="flags">{flags.map((f) => <span key={f} className="flag">{f}</span>)}</span>}
                   </span>
                 </button>
               </li>
@@ -140,13 +147,15 @@ function PrintPacket({ route, style }: { route: Route; style: ReportStyle }) {
           <span className="caption">LoopStack care-team review. What the data shows; it doesn’t change the pump or {PATIENT.first}’s settings.{DATA.source === 'synthetic' ? ' Synthetic patient.' : ''}</span>
           {style.id !== 'loopstack' && <span className="caption">{style.label}. {style.note}</span>}
         </header>
-        {style.sections.map((sec) => (
+        {scopedSections(style, packet.parts).map((sec) => (
           <section key={sec.id} className="print-page review-panel" aria-label={sec.label}>
             <h2 className="label print-section">{sec.label}</h2>
             <div className="stack-16">{sec.blocks.map((b) => <ReviewBlock key={b} id={b} route={{ ...route, section: 'loop' }} go={go} terms={style.terms} numbered={style.numbered} />)}</div>
           </section>
         ))}
-        <section className="print-page-last panel stack-8">
+        <Requests items={packet.requests}/>
+        <MealReview print />
+        {packet.parts.includes('question') && <section className="print-page-last panel stack-8">
           {QUESTION ? (
             <>
               <h3 className="label">{PATIENT.first} asks · {QUESTION.date}</h3>
@@ -156,20 +165,42 @@ function PrintPacket({ route, style }: { route: Route; style: ReportStyle }) {
           ) : <h3 className="label">No open question in this packet</h3>}
           <h3 className="label">Thread with {PATIENT.first}</h3>
           <Thread side="clinician" limit={4} />
-        </section>
+        </section>}
       </div>
     </div>
   );
 }
 
+function MealReview({ print = false }: { print?: boolean }) {
+  const { packet } = useStore();
+  const [id, pick] = useState<string | null>(null);
+  const meals = packet.meals;
+  if (!meals?.length) return null;
+  const title = 'Meal evidence · ' + meals[0].name;
+  const charts = <MealTimeline meals={meals} picked={id} onPick={pick} clinical />;
+  return print ? <section className="print-page review-panel"><h2 className="label">{title}</h2>{charts}</section> :
+    <details className="meal-review panel"><summary>{title}</summary>{charts}</details>;
+}
+
+export function scopedSections(style: ReportStyle, parts: PacketPart[]) {
+  const required: Partial<Record<import('../data/reportStyles').BlockId, PacketPart>> = {
+    insulin: 'loop', explorer: 'loop', therapy: 'changes', timeline: 'changes', beforeAfter: 'changes',
+    patterns: 'day', daily: 'day', notes: 'notes',
+  };
+  return style.sections.map(section => ({...section, blocks: section.blocks.filter(id =>
+    id === 'tldr' ? parts.some(part => ['loop','changes','day'].includes(part)) :
+      !required[id] || parts.includes(required[id]!))})).filter(section => section.blocks.length);
+}
+
 function SamReview({ route, go, flags = [] }: { route: Route; go: Go; flags?: readonly string[] }) {
   const { packet } = useStore();
   const [style, setStyle] = useReportStyle();
-  const sections = style.sections;
+  const sections = scopedSections(style, packet.parts);
   // LoopStack's own sections live in the URL (so a section can be linked); another style keeps its tab here.
   const [localSec, setLocalSec] = useState<string | null>(null);
-  const active = style.id === 'loopstack' ? route.section : sections.some((x) => x.id === localSec) ? localSec! : sections[0].id;
-  const current = sections.find((x) => x.id === active) ?? sections[0];
+  const wanted = style.id === 'loopstack' ? route.section : sections.some((x) => x.id === localSec) ? localSec! : sections[0].id;
+  const current = sections.find((x) => x.id === wanted) ?? sections[0];
+  const active = current.id;
   const pick = (id: string) => (style.id === 'loopstack' ? go({ section: id as Route['section'] }, { replace: true }) : setLocalSec(id));
   return (
     <section className="review-main" aria-label={`${PATIENT.name}, review packet`}>
@@ -223,13 +254,15 @@ function SamReview({ route, go, flags = [] }: { route: Route; go: Go; flags?: re
         </div>
         {style.id !== 'loopstack' && <p className="caption style-note">{style.note}</p>}
       </header>
-      <div className="review-body">
+      <Requests items={packet.requests}/>
+      <MealReview />
+      <div className={packet.parts.includes('question') ? "review-body" : "stack-16"}>
         <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`} className="review-panel">
           <div className="stack-16">
             {current.blocks.map((b) => <ReviewBlock key={`${style.id}-${b}`} id={b} route={route} go={go} terms={style.terms} numbered={style.numbered} onEvidence={style.id === 'loopstack' ? (sec) => pick(sec) : undefined} />)}
           </div>
         </div>
-        <QuestionRail />
+        {packet.parts.includes('question') && <QuestionRail />}
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { requestDay } from './requests';
 /**
  * SYNTHETIC DATA. "Sam R." is a made-up patient for the LoopStack desktop
  * portfolio build. None of these numbers come from a real person, pump, pod,
@@ -303,6 +304,7 @@ function samMeals(): MealInputs {
   const carbs: MealInputs['carbs'] = [];
   const boluses: MealInputs['boluses'] = [];
   const glucose: MealInputs['glucose'] = [];
+  const cob: NonNullable<MealInputs['cob']> = [];
   const iob: MealInputs['iob'] = [];
   const day0 = new Date(2026, 9, 14).getTime();
   const meals: { at: number; k: (typeof kinds)[number]; j: number }[] = [];
@@ -322,6 +324,7 @@ function samMeals(): MealInputs {
   for (let t = day0; t < day0 + 30 * 24 * 60 * MIN; t += 5 * MIN) {
     let g = 112;
     let ins = 0.3;
+    let activeGrams = 0;
     for (const m of meals) {
       const x = (t - m.at) / MIN;
       if (x < 0 || x > 420) continue;
@@ -331,12 +334,14 @@ function samMeals(): MealInputs {
       // Some burrito bowls run low late, after the rise has come back down.
       const dip = 'dip' in m.k ? m.k.dip : 0;
       if (dip && m.j === 0 && x > m.k.back - 30 && x < m.k.back + 90) g -= dip * Math.sin(((x - (m.k.back - 30)) / 120) * Math.PI);
+      activeGrams += m.k.g * Math.max(0, 1 - x / m.k.abs);
       ins += x < 240 ? m.k.u * Math.max(0, 1 - x / 240) : 0;
     }
     glucose.push({ at: t, mgdl: Math.round(g) });
+    cob.push({ at: t, g: Math.round(activeGrams) });
     iob.push({ at: t, u: Math.round(ins * 100) / 100 });
   }
-  return { carbs, boluses, glucose, iob };
+  return { carbs, boluses, glucose, iob, cob };
 }
 
 // ------------------------------------------------------------ hourly glucose per day (synthetic)
@@ -482,6 +487,10 @@ export const SYNTHETIC: Dataset = {
   SCHED_EFF: null,
   OVERRIDE_HOURS: null,
   G6,
+  requestDays: (() => {
+    const readings = samMeals().glucose;
+    return DAYS.map((day, i) => requestDay(new Date(2026, 9, 30 + i), day === NOT_COUNTED ? [] : readings));
+  })(),
   HOURLY_G: samHourly(),
   PATIENT: { ...PATIENT, first: 'Sam' },
   CGM_NOW,

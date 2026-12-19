@@ -46,6 +46,8 @@ export interface MealResponse {
   tier: Tier;
   /** Glucose every 10 minutes for up to 12 hours from entry, stopping at the next separate meal: [minutes, mg/dL]. Only this meal's own readings: the usual curve, extremes and outcome read these. */
   curve: readonly (readonly [number, number])[];
+  /** Recorded Loop status at half-hour marks. Missing readings stay missing. */
+  active?: readonly { insulin: number | null; carbs: number | null }[];
   /** Glucose after a separate meal started, to the same 12 hours: drawn (dashed) so the full duration shows, never counted. Empty when nothing interrupted it. */
   tail: readonly (readonly [number, number])[];
   /** Minutes from entry to the separate meal that ends `curve`; null when none came within 12 hours. */
@@ -111,6 +113,7 @@ export interface MealInputs {
   carbs: { at: number; grams: number; absorptionMin: number | null; name: string | null }[];
   boluses: { at: number; units: number }[];
   glucose: { at: number; mgdl: number }[];
+  cob?: { at: number; g: number }[];
   iob: { at: number; u: number }[];
   /** Observed absorption per entry, keyed by absorbKey(time, grams) (carbAbsorbed.ts). */
   absorbed?: ReadonlyMap<string, import('./carbAbsorbed').Absorbed>;
@@ -157,6 +160,8 @@ function windowOf<T extends { at: number }>(xs: readonly T[], from: number, unti
 
 export function mealResponses(input: MealInputs, from: number, to: number): Meals {
   const glucose = [...new Map(input.glucose.filter(g => Number.isFinite(g.at) && Number.isFinite(g.mgdl) && g.mgdl > 0 && g.at < to).map(g => [g.at, g])).values()].sort((a, b) => a.at - b.at);
+  const insulin = input.iob.filter(x => Number.isFinite(x.at) && Number.isFinite(x.u) && x.at < to).sort((a, b) => a.at - b.at);
+  const cob = (input.cob ?? []).filter(x => Number.isFinite(x.at) && Number.isFinite(x.g) && x.g >= 0 && x.at < to).sort((a, b) => a.at - b.at);
   const iob = input.iob.filter(x => Number.isFinite(x.at) && Number.isFinite(x.u) && x.u >= 0).sort((a, b) => a.at - b.at);
   const carbs = input.carbs.filter(c => Number.isFinite(c.at) && Number.isFinite(c.grams) && c.grams >= 5).sort((a, b) => a.at - b.at);
   const boluses = input.boluses.filter(b => Number.isFinite(b.at) && Number.isFinite(b.units) && b.units >= 0 && b.at < to);
@@ -230,6 +235,15 @@ export function mealResponses(input: MealInputs, from: number, to: number): Meal
       highMgdl,
       ...outcomeOf(lowMgdl, highMgdl),
       curve,
+      active: Array.from({ length: 17 }, (_, i) => {
+        const at = c.at + i * 30 * MIN;
+        const read = <T extends { at: number }>(rows: T[]) => {
+          if (at >= observedEnd) return null;
+          const sample = nearest(rows, at, 6 * MIN);
+          return sample && sample.at >= c.at && sample.at < observedEnd ? sample : null;
+        };
+        return { insulin: read(insulin)?.u ?? null, carbs: read(cob)?.g ?? null };
+      }),
       tail,
       splitMin: next < c.at + WINDOW_MIN * MIN ? Math.round((next - c.at) / MIN) : null,
       adds: sitting[i].adds,

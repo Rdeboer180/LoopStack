@@ -1,0 +1,65 @@
+.rqBox h2{line-height:1.2;font-family:inherit;font-size:29px;font-weight:600;margin:0 0 12px}
+.rqBox button,.rqBox select,.rqBox textarea,.rqSummary{font-size:15px}
+.rqTabs,.rqChips,.rqQuick,.rqHours{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.rqTabs{padding-bottom:10px;border-bottom:1px solid var(--ink-200);margin-bottom:14px}
+.rqTabs button,.rqQuick button,.rqChips button,.rqDays button{min-height:44px;padding:8px 13px;color:var(--ink-700);font-weight:600;border-radius:var(--radius-pill);cursor:pointer}
+.rqTabs button[aria-pressed=true],.rqQuick button[aria-pressed=true]{background:var(--brand-primary-soft);color:var(--ink-900)}
+.rqTabs button.rqRemove{margin-left:auto;font-size:14px;color:var(--accent-info-ink)}
+.rqChips button{border:1px solid var(--ink-200);font-size:14px}
+.rqChips button[aria-pressed=true]{background:var(--ink-900);color:var(--surface-0);border-color:var(--ink-900)}
+.rqBox textarea{font-size:18px;line-height:1.45;min-height:92px;resize:vertical;margin:14px 0}
+.rqBox,.rqBand{line-height:1.5}
+.rqBox .line{margin-bottom:10px}
+.rqQuick button{font-size:14px;padding:6px 10px}
+.rqDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.rqDays button{padding:8px 1px;font-size:13px;line-height:1.3;border:1px solid var(--ink-200);border-radius:12px}
+.rqDays button b{display:block;font-size:19px;margin:3px 0}
+.rqDays button[aria-pressed=true]{background:var(--brand-primary-soft);border-color:var(--brand-primary);color:var(--ink-900)}
+.rqHours{gap:18px;margin-top:16px}
+.rqHours label{border:0;flex:1;font-weight:600;cursor:default}
+.rqHours select{flex:1;color:var(--ink-900);padding:8px 12px;border-radius:12px}
+.rqBand{margin:18px 0}
+.rqBand>div:first-child{height:10px;background:var(--ink-200);border-radius:10px;position:relative}
+.rqBand i{position:absolute;height:100%;background:var(--graph-carb);border-radius:10px}
+.rqBand>div:last-child{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-700);margin-top:5px}
+.rqEvidence{margin:12px 0 4px;padding:16px 18px 4px;border-radius:14px;background:var(--surface-1)}
+.rqFine,.rqSummary p{font-size:14px;color:var(--ink-700);margin:4px 0}
+.rqEvidence details{padding:0;background:transparent;border:0;margin:0}
+.rqEvidence summary{font-size:14px;color:var(--accent-info-ink);padding:10px 0}
+.rqScroll{overflow:auto;max-height:260px;margin-bottom:12px}
+.rqScroll table{width:100%;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rqScroll th,.rqScroll td{padding:7px;text-align:right;border-bottom:1px solid var(--ink-200)}
+.rqScroll th:first-child{text-align:left}
+.rqScroll thead{position:sticky;top:0;background:var(--surface-1)}
+.rqSummary{max-height:980px;overflow:auto}
+.rqSummary article{border-bottom:1px solid var(--ink-200);padding:14px 0 20px;margin-bottom:16px}
+.rqSummary h3{line-height:1.3;text-wrap:pretty}
+.rqList{max-height:275px;overflow:auto;margin:12px 0}
+.rqList div{border-left:3px solid var(--brand-primary);padding:0 10px;margin:12px 0;font-size:14px;overflow-wrap:anywhere}
+.rqList span{display:block;color:var(--ink-700)}
+.rqTabs{max-height:110px;overflow:auto}
+@media(hover:hover){.rqBox button:hover{box-shadow:inset 0 0 0 1px var(--ink-500)}}
+#share-panel{width:min(1180px,96vw);max-width:96vw;max-height:95vh;margin:auto;border:1px solid var(--ink-200);border-radius:var(--radius-card);background:var(--surface-1);padding:24px;color:var(--ink-900);overflow:auto}
+#share-panel::backdrop{background:color-mix(in srgb,var(--ink-900) 35%,transparent)}
+#share-h{margin:4px 0 20px;font-size:32px;line-height:1.2;outline:none}
+#share-panel .rqLayout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr);gap:20px;align-items:start}
+#share-panel .rqPaper{padding:27px;border-top:5px solid var(--brand-primary)}
+#share-panel aside{padding:24px}
+#share-panel .part{padding:6px 0}
+#share-panel select,.rqBox textarea{min-height:44px;background:var(--surface-0);color:var(--ink-900);border:1px solid var(--ink-200);border-radius:12px;padding:10px 12px;max-width:100%}
+#share-panel .rqHours select{font-weight:600;padding:8px 12px;cursor:pointer}
+#share-panel textarea{border-color:var(--ink-300);width:100%;background:var(--surface-1);min-height:92px;padding:14px}
+.rqBox .line,.rqHours label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.rqBox .text-btn{min-height:44px}
+.rqBox button:disabled{opacity:.5}
+.rqBase{margin-top:18px;border-top:1px solid var(--ink-200);padding-top:16px}
+.rqBase p{margin:8px 0}
+.rqSummary .h3{margin:10px 0;overflow-wrap:anywhere}
+.rqPaper .rqSummary{border:none;box-shadow:none;padding:0}
+.rqScroll td{white-space:normal;min-width:104px}
+.rqScroll th:first-child{position:sticky;left:0;background:var(--surface-1)}
+.rqScroll thead{z-index:1}
+.rqEvidence summary{cursor:pointer}
+@media(max-width:960px){#share-panel .rqLayout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){#share-panel,#share-panel .rqPaper,#share-panel aside{padding:12px}.rqDays{gap:2px}}
+@media print{.rqSummary{max-height:none;overflow:visible}.rqSummary article{break-inside:avoid}.rqSummary details{display:none}}

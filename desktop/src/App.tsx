@@ -2,8 +2,8 @@
 // the person's own dashboard and the care-team review of what they shared.
 // The top bar is the glass control layer: data range, Edit layout, Share. Saved layouts and appearance open from the Edit layout panel.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { DATA, PATIENT, PATIENTS, PERIOD, SUGGESTIONS } from './data/current';
+import { Share } from './views/Share';
+import { DATA, PERIOD, SUGGESTIONS } from './data/current';
 import { eligibleForBuild } from './data/suggestions';
 import { bridge as nsBridge, loadNightscout } from './data/source';
 import { SYNTHETIC } from './data/synthetic';
@@ -18,8 +18,7 @@ import { Onboarding } from './views/Onboarding';
 import { unsortedCount, useNotes } from './data/notes';
 import { openSetup, shouldOpenOnLaunch, useSetup } from './data/setup';
 import { parse, toSearch, type Go, type Route, type View } from './nav';
-import { packetParts, useStore, type PacketPart } from './state';
-import { Announcer, GlassCta, ICheck, IChanges, INote, ILibrary, ISpark, ISuggest, IDashboard, IEdit, IRefresh, IReview, IShare, Mark, useAnnounce } from './ui/kit';
+import { Announcer, ICheck, IChanges, INote, ILibrary, ISpark, ISuggest, IDashboard, IEdit, IRefresh, IReview, Mark, useAnnounce } from './ui/kit';
 import { Dashboard } from './views/Dashboard';
 // The dashboard is the first paint; every other view loads when it's opened.
 const Changes = lazy(() => import('./views/Other').then(m => ({ default: m.Changes })));
@@ -289,84 +288,6 @@ function Shell() {
           </Suspense>
         </main>
       </div>
-    </div>
-  );
-}
-
-/** "Share with care team" builds a review packet: a snapshot the person picks, never a live feed. */
-function Share({ go }: { go: Go }) {
-  const { sharePacket, packet } = useStore();
-  const announce = useAnnounce();
-  const [open, setOpen] = useState(false);
-  const [parts, setParts] = useState<PacketPart[]>(() => packetParts().map((p) => p.id));
-  const [done, setDone] = useState(false);
-  const panel = useRef<HTMLDivElement>(null);
-  const anchor = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState({ top: 0, right: 0 });
-  const toggle = (p: PacketPart) => setParts((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]));
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const r = anchor.current?.getBoundingClientRect();
-    if (r) setPos({ top: r.bottom + 8, right: window.innerWidth - r.right });
-    panel.current?.querySelector<HTMLElement>('input, button')?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setOpen(false); anchor.current?.querySelector('button')?.focus(); }
-    };
-    const onDown = (e: PointerEvent) => {
-      if (!panel.current?.contains(e.target as Node) && !anchor.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('pointerdown', onDown);
-    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onDown); };
-  }, [open, done]);
-
-  const build = () => {
-    sharePacket(parts);
-    setDone(true);
-    announce(`Packet shared with ${PATIENT.clinician}.`);
-  };
-
-  return (
-    <div className="menu-wrap" ref={anchor}>
-      <GlassCta onClick={() => { setOpen((o) => !o); setDone(false); }} icon={<IShare />} expanded={open} controls="share-panel">Share with care team</GlassCta>
-      {/* Portalled out of the glass top bar: glass inside glass can't blur what's behind it (GLASS-1b). */}
-      {open && createPortal(
-        <div ref={panel} id="share-panel" role="dialog" aria-modal="false" aria-labelledby="share-h" className="popover glass share" style={{ top: pos.top, right: pos.right }}>
-          {done ? (
-            <>
-              <h2 id="share-h" className="h3">Packet shared</h2>
-              <p className="small ink">{PATIENT.clinician} can read it now, shared {packet.shared}. It’s a snapshot of {PERIOD.label}; nothing updates on its own.</p>
-              <div className="row">
-                <button type="button" className="solid-btn" onClick={() => { setOpen(false); go({ view: 'review', patient: PATIENTS[0].id, section: 'glucose' }); }}>See it as your care team does</button>
-                <button type="button" className="quiet-btn" onClick={() => setOpen(false)}>Close</button>
-              </div>
-            </>
-          ) : (
-            <>
-              <h2 id="share-h" className="h3">Build a review packet</h2>
-              <p className="small">For {PATIENT.clinician}, before your visit on {PATIENT.nextVisit}. You choose what goes in.</p>
-              <ul className="parts">
-                <li className="part fixed"><span className="check on" aria-hidden="true" /><span className="stack"><span className="strong">The glucose page</span><span className="caption">Always included: sensor wear, lows, time in range, the curve</span></span></li>
-                {packetParts().map((p) => (
-                  <li key={p.id}>
-                    <label className="part">
-                      <input type="checkbox" checked={parts.includes(p.id)} onChange={() => toggle(p.id)} />
-                      <span className="stack"><span className="strong">{p.label}</span><span className="caption">{p.note}</span></span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-              <div className="row">
-                <button type="button" className="solid-btn" onClick={build}>Share packet</button>
-                <button type="button" className="quiet-btn" onClick={() => setOpen(false)}>Cancel</button>
-              </div>
-              <p className="caption">A packet is a snapshot to read. LoopStack never changes your pump.</p>
-            </>
-          )}
-        </div>,
-        document.body,
-      )}
     </div>
   );
 }

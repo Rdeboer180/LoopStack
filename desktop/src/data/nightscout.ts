@@ -1,3 +1,4 @@
+import { requestDay } from './requests';
 // Builds a LoopStack Dataset from the person's own Nightscout. The Electron
 // main process reads the site (electron/nightscout.cjs) and hands over the
 // raw records, trimmed; everything here is pure, so it's tested with fixtures.
@@ -622,6 +623,7 @@ export function buildNightscoutDataset(raw: NsRaw, opts: BuildOptions = {}): Dat
     carbs: raw.treatments.filter((t) => typeof t.carbs === 'number' && t.carbs > 0).map((t) => ({ at: tms(t), grams: t.carbs!, absorptionMin: t.absorptionTime ?? null, name: t.foodType ?? null })),
     boluses: raw.treatments.filter((t) => isBolus(t) && !isAuto(t)).map((t) => ({ at: tms(t), units: t.insulin! })),
     glucose: entries.map((e) => ({ at: e.date, mgdl: e.sgv })),
+    cob: statuses.filter((s) => typeof s.cob === 'number').map((s) => ({ at: Date.parse(s.created_at), g: s.cob! })),
     iob: statuses.filter((s) => typeof s.iob === 'number').map((s) => ({ at: Date.parse(s.created_at), u: s.iob! })),
   }, mealsFrom, now);
 
@@ -668,6 +670,7 @@ export function buildNightscoutDataset(raw: NsRaw, opts: BuildOptions = {}): Dat
     SCHED_EFF,
     OVERRIDE_HOURS,
     G6,
+    requestDays: dayStarts.map(ds => requestDay(new Date(ds), (entriesByDay.get(ds) ?? []).map(e => ({ at: e.date, mgdl: e.sgv })))),
     HOURLY_G,
     PATIENT: {
       name,

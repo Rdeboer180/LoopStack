@@ -1,0 +1,38 @@
+.meals{container-type:inline-size;margin-top:0;font-size:var(--text-body);color:var(--ink-900)}
+.meals .spread{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.meals .fine,.meals .axis,.meals .scale{font-size:var(--text-small);color:var(--ink-700);line-height:1.45}
+.meals .take{font-size:var(--text-title);line-height:1.22;letter-spacing:-.025em;font-weight:600;margin:10px 0 6px;text-wrap:balance}
+.meals .timeline{border-block:1px solid var(--ink-200);margin:18px 0 6px;padding:14px 0 10px}
+.meals .plot{position:relative;margin:6px 7px 0 44px;height:76px;touch-action:pan-y;cursor:crosshair}
+.meals .glucose{height:114px}
+.meals .plot svg{width:100%;height:100%;overflow:visible;display:block}
+.meals .scale{position:absolute;left:-46px;width:38px;text-align:right;transform:translateY(-50%);font-size:12px}
+.meals .mealRow{margin-top:14px;font-variant-numeric:tabular-nums}
+.meals .mealRow b{font-size:var(--text-body)}
+.meals .value{font-size:var(--text-h3);font-weight:600;line-height:1.3}
+.meals .dot{width:11px;height:11px;border-radius:50%;position:absolute;transform:translate(-50%,-50%);background:var(--surface-0);border:3px solid var(--ink-900)}
+.meals .axis{display:flex;justify-content:space-between;margin:8px 7px 0 44px;position:relative;height:22px}
+.meals .axis span{white-space:nowrap;position:absolute;transform:translateX(-50%)}
+.meals .axis span:last-child{transform:translateX(-90%)}
+.meals .axis span:first-child{transform:translateX(-25%)}
+.meals .mealSlider{position:relative;min-height:44px;display:flex;align-items:center;margin-left:37px}
+.meals input[type=range]{padding:0;margin:0;width:100%;height:44px;accent-color:var(--ink-900);cursor:ew-resize;background:transparent;box-shadow:none;border:0}
+.meals .swatch{display:inline-block;width:18px;height:10px;border-radius:2px;background:var(--range-in-soft);border:1px solid var(--range-in);margin-right:6px}
+.meals .entry{padding:12px 0;border-top:1px solid var(--ink-200)}
+.meals .entry p{margin:4px 0}
+.meals .tablewrap{overflow:auto}
+.meals table{width:100%;font-size:var(--text-small);font-variant-numeric:tabular-nums;border-collapse:collapse}
+.meals td,.meals th{text-align:right;padding:7px 3px;border-bottom:1px solid var(--ink-200)}
+.meals :is(td,th):first-child{text-align:left}
+.meals .legend{display:flex;gap:8px 20px;flex-wrap:wrap;margin:10px 0}
+.meals .dash{display:inline-block;border-left:2px dashed var(--ink-700);height:12px;margin-right:6px}
+@container(max-width:460px){.meals .take{font-size:var(--text-h3)}.meals .value,.meals .mealRow b{font-size:var(--text-small)}.meals .axis{font-size:12px}.meals .plot{height:64px}.meals .glucose{height:96px}}
+.meals .dot.meal-point{width:6px;height:6px;border:0}
+.meals .tile-select,.meals .text-btn,.meals summary{min-height:var(--tap-target-min)}
+.meals summary,.meal-review summary{cursor:pointer;color:var(--accent-info-ink);font-weight:600;padding:12px 0}
+.meals .fine{overflow-wrap:anywhere}
+.meals .tile-select{max-width:100%;white-space:normal}
+.meals .timeline{display:block}
+.meals .entry p{white-space:pre-wrap;overflow-wrap:anywhere}
+.meals textarea{display:block;width:100%;min-height:96px;color:inherit;background:var(--surface-0);border:1px solid var(--ink-400);border-radius:var(--radius-input);padding:var(--space-2)}
+@media print{.meals .mealSlider,.meals button,.meals details{display:none}}

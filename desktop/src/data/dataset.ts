@@ -96,6 +96,7 @@ export interface Dataset {
   /** The override running for most of each hour, by name (null: none recorded). */
   OVERRIDE_HOURS: Readonly<Record<Day, readonly (string | null)[]>> | null;
   /** Median glucose in each hour of each day, mg/dL; null where there were no readings. */
+  requestDays: import('./requests').RequestDay[];
   HOURLY_G: Readonly<Record<Day, readonly (number | null)[]>>;
   /** Glucose at 6am with its CGM trend arrow. */
   G6: Readonly<Record<Day, { mgdl: number; trend: string } | null>>;
