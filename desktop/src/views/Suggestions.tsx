@@ -1,3 +1,4 @@
+import { Save } from './Visit';
 // Suggestions (PRODUCT.md SAFE-5a): what LoopStack's own readings point at,
 // for therapy settings and favorite foods. Track one to watch it build
 // confidence; once it's Readable, within a 20% step and not a safety limit,
@@ -158,6 +159,7 @@ function Card({ s, tracked, t, today, announce }: { s: Suggestion; tracked: Trac
           <span className="caption">{s.evidence}</span>
         </div>
         <div className="sugg-actions">
+          <Save title={s.label} fact={CONFIDENCE_LABEL[s.confidence]+" · "+s.evidence}/>
           {!tracked
             ? <button type="button" className="track-btn glass" onClick={track}><IPlus />Track</button>
             : <button type="button" className="track-btn glass on" aria-pressed="true" aria-label={confirmStop ? `Stop tracking ${s.label}? Its confidence history is cleared` : `Tracking ${s.label}. Press to stop`} onClick={stop}>{confirmStop ? 'Stop tracking?' : 'Tracking'}</button>}

@@ -2,6 +2,7 @@
 // about (click the chip to go back to it) and keeps the numbers as they were. Send it to the endo, to
 // LoopStack, both, or leave it; mark it done when it's been dealt with. "For my endo" notes show up in the
 // care-team notes; "For LoopStack" notes are context only: they never change a reading, a grade or a build.
+import { SavedNotes } from './Visit';
 import { useState } from 'react';
 import { destinationOf, filterNotes, unsortedCount, useNotes, type Note, type NoteFilter } from '../data/notes';
 import { openFood } from '../data/intent';
@@ -45,6 +46,7 @@ export function Notes({ go }: { go: Go }) {
 
   return (
     <div className="notes stack-16">
+      <SavedNotes/>
       <section className="panel stack-12" aria-labelledby="notes-h">
         <div className="row between wrap">
           <h2 id="notes-h" className="title">Your notes</h2>

@@ -1,3 +1,4 @@
+import { useDaySelection } from '../views/Visit';
 // Every tracker has two faces (VIS-9): a glance face that fits its tile, and a
 // detail face one click in. Patient-side copy uses community words (DM-9) and
 // says what Loop or glucose did, never what to do (SAFE-1).
@@ -244,7 +245,7 @@ function DayLegend() {
 const nowHours = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
 
 function DayTrackerBody({ big, day: shared, onDay }: { big: boolean; day?: DayPick; onDay?: (d: DayPick) => void }) {
-  const [own, setOwn] = useState<DayPick>(dayPickOf(DAY.weekday));
+  const [own, setOwn] = useDaySelection('day-tracker',dayPickOf(DAY.weekday));
   const day = shared ?? own;
   const setDay = onDay ?? setOwn;
   const idx = dayPickIndex(day);
@@ -292,7 +293,7 @@ function dayFindingFor(d: (typeof DAY_BY_WEEKDAY)[number]): string {
 }
 
 function DayTrackerDetail() {
-  const [day, setDay] = useState<DayPick>(dayPickOf(DAY.weekday));
+  const [day, setDay] = useDaySelection('day-tracker',dayPickOf(DAY.weekday));
   const [view, setView] = useState<FocusView>('chart');
   const selected = DAY_BY_WEEKDAY[dayPickIndex(day)] ?? null;
   const rows = selected ? selected.glucose.map((g, h) => [hourName(h), g, selected.iob[h], selected.cob[h], selected.exercise[h] ?? 0] as const) : [];
@@ -627,7 +628,7 @@ function TimeInRangeGlance({ h }: FaceProps) {
 function TimeInRangeDetail() {
   const goals: Record<string, string> = { 'very-high': 'under 5%', high: 'under 25% with very high', in: 'over 70%', low: 'under 4% with very low', 'very-low': 'under 1%' };
   const [view, setView] = useState<FocusView>('chart');
-  const [day, setDay] = useState<DayPick>('all');
+  const [day, setDay] = useDaySelection('time-in-range','all');
   const days = DAILY.days.filter((d) => inPick(d.label, day));
   const pctOr = (v: number | null) => (v == null ? '—' : `${Math.round(v)}%`);
   const csv = () => downloadCsv(`loopstack-time-in-range-${PERIOD.days}d.csv`, ['Day', 'Counted', 'Mean (mg/dL)', `In range ${rangeText()} (%)`, `Below ${BANDS.low} (%)`, `Under ${BANDS.urgentLow}, urgent (%)`, `Above ${BANDS.high} (%)`, 'Readings'],

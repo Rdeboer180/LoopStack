@@ -7,7 +7,7 @@ export function windowLabel(r: RequestSnapshot) {
   return [r.rows.map(d => d.label).join(', ') || 'Select days', clock(r.start) + ' – ' + clock(r.end)].join(' · ');
 }
 
-function Evidence({ item }: { item: RequestSnapshot }) {
+export function Evidence({ item }: { item: RequestSnapshot }) {
   const { count, above, gaps } = evidence(item);
   return <>
     <div className="rqBand" aria-hidden="true">
@@ -45,7 +45,7 @@ export function Requests({ items }: { items?: RequestSnapshot[] }) {
   </article>)}</div>;
 }
 
-export function RequestEditor({ drafts, change }: { drafts: Draft[]; change: (next: Draft[]) => void }) {
+export function RequestEditor({ drafts, change, single }: { single?: boolean; drafts: Draft[]; change: (next: Draft[]) => void }) {
   const days = DATA.requestDays;
   const [active, setActive] = useState(0);
   const [page, setPage] = useState(() => Math.max(0, Math.floor((days.length-1-(drafts[0]?.dates.at(-1)??days.length-1))/7)));
@@ -66,16 +66,16 @@ export function RequestEditor({ drafts, change }: { drafts: Draft[]; change: (ne
     {label:'One day',dates:[week.find(i => days[i].weekday === 5) ?? week[0]]},
   ];
   return <div className="rqBox">
-    <h2>What should {PATIENT.clinician || 'your care team'} review?</h2>
+    {single ? <h3>Days and hours</h3> : <h2>What should {PATIENT.clinician || 'your care team'} review?</h2>}
     {!draft ? <><p>Highlight a single morning or compare the same hours across several days.</p>
       <button className="quiet-btn" onClick={add}>Add a review question</button></> : <>
-      <div className="rqTabs">
+      {!single && <><div className="rqTabs">
         {drafts.map((d,i)=><button key={i} aria-pressed={i===active} onClick={()=>{ setActive(i); setPage(Math.floor((days.length-1-(d.dates.at(-1)??days.length-1))/7)); }}>Question {i+1}</button>)}
         <button className="rqRemove" onClick={remove}>Remove</button>
       </div>
       <div className="rqChips">{presets.map(([label],i)=><button key={label} aria-pressed={draft.preset===i}
         onClick={()=>{update(newDraft(days,i));setPage(0)}}>{label}</button>)}</div>
-      <textarea maxLength={280} aria-label="Review question" placeholder="What would you like to understand?" value={draft.question} onChange={e=>update({question:e.target.value})}/>
+      <textarea maxLength={280} aria-label="Review question" placeholder="What would you like to understand?" value={draft.question} onChange={e=>update({question:e.target.value})}/></>}
       <div className="line"><b>Days to include</b><div className="rqQuick">
         {shortcuts.map(({label,dates})=><button key={label} disabled={!dates.length} aria-pressed={draft.dates.join()===dates.join()} onClick={()=>update({dates})}>{label}</button>)}
       </div></div>
@@ -92,7 +92,7 @@ export function RequestEditor({ drafts, change }: { drafts: Draft[]; change: (ne
       })}</div>
       <div className="rqHours">{select('start','From')}{select('end','Until')}</div>
       <Evidence key={active} item={snapshot(days,draft)}/>
-      <button className="text-btn" onClick={add} disabled={!evidence(snapshot(days,draft)).valid}>+ Add another question</button>
+      {!single && <button className="text-btn" onClick={add} disabled={!evidence(snapshot(days,draft)).valid}>+ Add another question</button>}
     </>}
   </div>;
 }

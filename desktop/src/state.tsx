@@ -32,7 +32,9 @@ export const packetParts = (): { id: PacketPart; label: string; note: string }[]
   ...(QUESTION ? [{ id: 'question' as const, label: 'Visit question and thread', note: QUESTION.text }] : []),
 ];
 
+import type { Finding } from './data/visit';
 export interface Packet {
+  findings?: Finding[];
   shared: string;
   parts: PacketPart[];
   meals?: readonly MealResponse[];
@@ -44,7 +46,7 @@ interface Store {
   thread: Msg[];
   send: (m: Msg) => void;
   packet: Packet;
-  sharePacket: (parts: PacketPart[], meals?: readonly MealResponse[], requests?: RequestSnapshot[], careNotes?: CareNote[]) => void;
+  sharePacket: (parts: PacketPart[], meals?: readonly MealResponse[], requests?: RequestSnapshot[], careNotes?: CareNote[], findings?: Finding[]) => void;
   /** The clinician's decision on the person's question, once recorded. */
   decision: Msg | null;
 }
@@ -55,7 +57,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [thread, setThread] = useState<Msg[]>(initialThread);
   const [packet, setPacket] = useState<Packet>(() => ({ shared: DATA.source === 'synthetic' ? 'Nov 12' : 'not yet', parts: packetParts().map((p) => p.id) }));
   const send = useCallback((m: Msg) => setThread((t) => [...t, m]), []);
-  const sharePacket = useCallback((parts: PacketPart[], meals?: readonly MealResponse[], requests?: RequestSnapshot[], careNotes?: CareNote[]) => setPacket({ shared: DATA.today, parts, meals, requests, careNotes }), []);
+  const sharePacket = useCallback((parts: PacketPart[], meals?: readonly MealResponse[], requests?: RequestSnapshot[], careNotes?: CareNote[], findings?: Finding[]) => setPacket({ shared: DATA.today, parts, meals, requests, careNotes, findings }), []);
   const decision = useMemo(() => [...thread].reverse().find((m) => m.decision) ?? null, [thread]);
   const value = useMemo(() => ({ thread, send, packet, sharePacket, decision }), [thread, send, packet, sharePacket, decision]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

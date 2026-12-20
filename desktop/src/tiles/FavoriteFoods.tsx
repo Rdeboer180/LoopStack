@@ -1,3 +1,4 @@
+import { Save } from '../views/Visit';
 // Favorite foods: a ledger of the meals the person eats again and again. Each
 // favorite is a row to navigate; picking one shows every time it was eaten,
 // with how it went (stayed in your band, went above it, went below it) and the
@@ -391,6 +392,7 @@ function FoodFocus({ g, scale, wide, actions }: { g: MealGroup; scale: number; w
         )}
       </div>
       <div className="row wrap ff-dd-actions">
+        {picked && <Save tile="meals" food={g.name} title={g.name+" · "+picked.when} fact={picked.carbsG+" g · Peak "+picked.peakMgdl+" mg/dL · "+dur(picked.enteredMin)+" entered"}/>}
         {actions}
         {(picked ?? shown[0]) && <NoteButton anchor={mealAnchor(g.name, (picked ?? shown[0])!)} snapshot={mealSnapshot((picked ?? shown[0])!)} chip={`${split(g.name)[1]} · ${(picked ?? shown[0])!.when}`} />}
       </div>
@@ -669,6 +671,7 @@ function Breakdown({ g, scale, onClose }: { g: MealGroup; scale: number; onClose
             <span className="caption">{g.medianCarbsG} g median · {g.n} times in {MEALS.days} days · peak a median {dur(g.medianPeakAfterMin)} after</span>
           </div>
           <div className="row wrap ff-bd-actions">
+            <Save tile="meals" title={g.name} food={g.name} fact={g.medianCarbsG+" g median · "+g.n+" entries in "+MEALS.days+" days · Median time to peak "+dur(g.medianPeakAfterMin)}/>
             <TrackButton g={g} />
             <button type="button" className="quiet-btn" onClick={onClose} aria-label={`Close ${label}`}>Close</button>
           </div>

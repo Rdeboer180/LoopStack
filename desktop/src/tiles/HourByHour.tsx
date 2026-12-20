@@ -1,3 +1,4 @@
+import { useDaySelection } from '../views/Visit';
 // Hour by hour: each hour of the day across the review period. For every hour, the median of the
 // days' hourly glucose, and on how many of those days that hour ran below or above your band (Settings → Your ranges). Built
 // from the same per-day hourly medians What Loop did uses (HOURLY_G), sliced by the shared day
@@ -99,7 +100,7 @@ function summary(rows: HourRow[], pick: DayPick): string {
 }
 
 export function HourByHourGlance({ go }: FaceProps) {
-  const [pick, setPick] = useState<DayPick>('all');
+  const [pick, setPick] = useDaySelection('hour-by-hour','all');
   const rows = hourRows(DAYS, HOURLY_G, pick);
   return (
     <div className="face">
@@ -114,7 +115,7 @@ export function HourByHourGlance({ go }: FaceProps) {
 }
 
 export function HourByHourDetail() {
-  const [pick, setPick] = useState<DayPick>('all');
+  const [pick, setPick] = useDaySelection('hour-by-hour','all');
   // The shape first (C2: pattern before raw rows); the table is one press away.
   const [view, setView] = useState<FocusView>('chart');
   const rows = hourRows(DAYS, HOURLY_G, pick);

@@ -1,3 +1,4 @@
+import { Save } from '../views/Visit';
 // Glance on the Mac: the shared component (src/components/Glance/GlanceView.tsx,
 // the same one the phone home uses) fed from the desktop's dataset. This file
 // only maps data and wires the Mac's reads: switching data set shows skeletons,
@@ -77,6 +78,8 @@ export function Glance({ go }: { go: Go }) {
   const fetched = DATA.fetchedAt ? new Date(DATA.fetchedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null;
 
   return (
+    <div className="visit-glance">
+      <div className="visit-glance-save"><Save title="Dashboard overview" fact={buildGlance(DATA).headline}/></div>
     <GlanceView
       model={toView(buildGlance(DATA))}
       state={state}
@@ -89,5 +92,6 @@ export function Glance({ go }: { go: Go }) {
       opens={OPEN_LABELS}
       onOpen={(k) => expandFrom(document.querySelector(`.gl-tile.gl-${k}`), `.gl-tile.gl-${k}`, () => go({ tile: OPENS[k].tile }))}
     />
+    </div>
   );
 }

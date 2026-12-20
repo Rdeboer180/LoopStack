@@ -1,3 +1,4 @@
+import { Save } from '../views/Visit';
 // Daily glucose: the average for each day of the period and today so far,
 // with each day's spread. Different from the day tracker, which is one
 // weekday hour by hour: this is day after day. Observations only (SAFE-1).
@@ -69,7 +70,9 @@ export function DailyGlucoseDetail() {
               const missing = d.meanMgdl == null || (!d.usable && !isToday);
               return (
                 <tr key={`${d.day}-${i}`} aria-selected={sel === i || undefined} onMouseEnter={() => setSel(i)} onMouseLeave={() => setSel(null)}>
-                  <th scope="row">{d.label}{isToday ? ', so far' : ''}</th>
+                  <th scope="row">{d.label}{isToday ? ', so far' : ''}
+                    {!isToday && !missing && <Save compact tile="daily-glucose" day={i} title={'Daily glucose · '+d.label} fact={d.meanMgdl+' mg/dL average · '+d.readings+' readings'}/>}
+                  </th>
                   {missing ? (
                     <td colSpan={6} className="muted">Not counted{d.day === NOT_COUNTED && NOT_COUNTED_CAUSE ? `: ${NOT_COUNTED_CAUSE.toLowerCase()}` : ''} · {d.readings} readings</td>
                   ) : (

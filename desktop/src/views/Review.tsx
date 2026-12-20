@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { REPORT_STYLES, useReportStyle, type ReportStyle, type StyleId } from '../data/reportStyles';
+import { Findings } from './Findings';
 import { Requests } from './Requests';
 import { MealTimeline } from '../tiles/MealTimeline';
 import { ReviewBlock } from './reviewBlocks';
@@ -20,7 +21,7 @@ export function Review({ route, go }: { route: Route; go: Go }) {
   const packetFlags = PATIENTS[0].flags.filter(flag =>
     flag === 'Settings changed' ? packet.parts.includes('changes') :
     flag === 'Question waiting' ? packet.parts.includes('question') : true);
-  if (packet.requests?.length && !packetFlags.includes('Question waiting')) packetFlags.push('Question waiting');
+  if ((packet.requests?.length || packet.findings?.some(f=>f.question)) && !packetFlags.includes('Question waiting')) packetFlags.push('Question waiting');
   // One patient (your own packet): no list column; its facts and flags sit in the header instead.
   if (PATIENTS.length === 1) {
     return (
@@ -153,6 +154,7 @@ function PrintPacket({ route, style }: { route: Route; style: ReportStyle }) {
             <div className="stack-16">{sec.blocks.map((b) => <ReviewBlock key={b} id={b} route={{ ...route, section: 'loop' }} go={go} terms={style.terms} numbered={style.numbered} />)}</div>
           </section>
         ))}
+        <Findings items={packet.findings}/>
         <Requests items={packet.requests}/>
         <MealReview print />
         {packet.parts.includes('question') && <section className="print-page-last panel stack-8">
@@ -254,6 +256,7 @@ function SamReview({ route, go, flags = [] }: { route: Route; go: Go; flags?: re
         </div>
         {style.id !== 'loopstack' && <p className="caption style-note">{style.note}</p>}
       </header>
+      <Findings items={packet.findings}/>
       <Requests items={packet.requests}/>
       <MealReview />
       <div className={packet.parts.includes('question') ? "review-body" : "stack-16"}>

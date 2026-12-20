@@ -1,9 +1,10 @@
+import { Save } from './Visit';
 // The patient's Changes and Settings pages. Settings is where Nightscout connects.
 import type { Go } from '../nav';
 import { isAppearance, type Appearance } from '../layout/saved';
 import { openSetup, progressWords, STEP_IDS, STEP_TITLE, useSetup } from '../data/setup';
 import { useEffect, useState, type FormEvent } from 'react';
-import { DATA, LUNCH, PATIENT, PERIOD, READ, TEXT } from '../data/current';
+import { CHANGES, DATA, LUNCH, PATIENT, PERIOD, READ, TEXT } from '../data/current';
 import { bridge, loadNightscout, showSample, type NsConfig } from '../data/source';
 import { customization } from '../data/loopCustomizations';
 import { daysLeft, githubBridge, setLoopBuild, useLoopBuild, type LoopBuildStatus } from '../data/loopBuild';
@@ -24,12 +25,14 @@ export function Changes() {
         <h2 id="ch-h" className="title">Your settings changes</h2>
         <p className="small">Every change, who suggested it, who agreed and when you’ll look at it again. You make every change yourself in Loop.</p>
         <ChangeTimeline side="patient" />
+        {CHANGES.map(c=><div key={c.id}><Save title={c.setting} fact={c.date+" · "+c.from+" → "+c.to+" · "+c.status}/> <span className="caption">{c.setting} · {c.date}</span></div>)}
       </section>
       <section className="panel stack-12" aria-labelledby="ba2-h">
         <h2 id="ba2-h" className="h3">Lunch, before and after</h2>
         <span className="caption">{LUNCH.change} · {LUNCH.usable.days} days each side, {LUNCH.usable.before} usable</span>
         <BaChart className="chart-md" />
         <BaLegend />
+        <div><Save title="Lunch, before and after" fact={TEXT.lunchFinding}/></div>
         <p className="small ink">{TEXT.lunchFinding} What happened, not proof the change did it.</p>
       </section>
     </div>
@@ -52,6 +55,7 @@ export function Settings({ go, layout, onReset, appearance, onAppearance }: { go
           <div><dt>Last packet</dt><dd>shared {packet.shared}</dd></div>
           <div><dt>Layout</dt><dd>{layout.preset === 'custom' ? 'Your own' : PRESETS[layout.preset].name} · saved on this computer</dd></div>
         </dl>
+        <div><Save title="My glucose range" fact={rangeText()+" mg/dL · Personal display range"}/></div>
         <label className="style-pick settings-appearance">
           <span className="small strong">Appearance</span>
           <select value={appearance} onChange={(e) => { if (isAppearance(e.target.value)) onAppearance(e.target.value); }}>

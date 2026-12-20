@@ -1,3 +1,4 @@
+import { Save } from '../views/Visit';
 // What Loop did, as patterns in plain words (design B, refined in a data-
 // presentation pass). Leads with the daily basal balance, then the times of
 // day when Loop's delivery kept differing from the scheduled basal, each one
@@ -240,6 +241,7 @@ function PatternCard({ p, rows, rank }: { p: Pattern; rows: HourRow[]; rank: num
           <div className="stack-4">
             <h3 id={`${id}-h`} className="wld-title">{when(p)} · {kindTitle(p)}</h3>
             <p className="wld-what">{whatLine(p)}</p>
+            <div><Save tile="what-loop-did" title={when(p)+" · "+kindTitle(p)} fact={whatLine(p)} interval={{start:p.start,end:p.end,weekday:p.weekday??undefined}}/></div>
             {glucoseLine(p) && <p className="small">{glucoseLine(p)}</p>}
             {autoLine(p) && <p className="small">{autoLine(p)}</p>}
             {overrideLine(p) && <p className="small ink">{overrideLine(p)}</p>}

@@ -2,6 +2,8 @@
 // the person's own dashboard and the care-team review of what they shared.
 // The top bar is the glass control layer: data range, Edit layout, Share. Saved layouts and appearance open from the Edit layout panel.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { OriginalSelection, Save, VisitProvider } from './views/Visit';
+import { Tour } from './views/Tour';
 import { Share } from './views/Share';
 import { DATA, PERIOD, SUGGESTIONS } from './data/current';
 import { eligibleForBuild } from './data/suggestions';
@@ -185,6 +187,7 @@ function Shell() {
   const badge = useSuggestionsBadge(SUGGESTIONS.map((s) => ({ id: s.id, ready: eligibleForBuild(s).ok })));
 
   return (
+    <VisitProvider go={go} route={route}>
     <div className={`app${window.loopstack?.desktop ? ' in-electron' : ''}`}>
       <a className="skip" href="#main">Skip to content</a>
       <aside className="sidebar" aria-label="LoopStack">
@@ -206,6 +209,7 @@ function Shell() {
             ))}
           </ul>
         </nav>
+        <Tour />
         <ProfileBar clinician={clinician} go={go} />
       </aside>
       <Onboarding onPreset={onPreset} go={go} />
@@ -256,7 +260,8 @@ function Shell() {
           {/* A view's own top-bar actions land here (the care-team review's Save as PDF and Email). */}
           <span id="topbar-actions" className="topbar-actions" />
           {/* Share is the dashboard's primary action; it shows only where the data it shares is on screen. */}
-          {((route.view === 'dashboard' && !route.edit) || route.view === 'changes' || route.view === 'suggestions') && <Share go={go} />}
+          {route.view==='dashboard' && route.tile && <Save tile={route.tile}/>}
+          {((route.view === 'dashboard' && !route.edit) || route.view === 'changes' || route.view === 'suggestions' || route.view==='notes' || route.view==='settings') && <Share go={go} />}
         </header>
         {/* Sample data, said once and kindly, under the bar (not a chip in it). */}
         {DATA.source === 'synthetic' && route.view !== 'settings' && route.view !== 'review' && !route.edit && (
@@ -276,6 +281,7 @@ function Shell() {
         )}
         {storageError && <p className="layout-storage-error" role="alert">Layout storage is unavailable. Changes work now but will not survive a restart. Free browser storage and try again.</p>}
         <main id="main" className="content" tabIndex={-1}>
+          <OriginalSelection/>
           {route.view === 'dashboard' && <Dashboard route={route} go={go} layout={layout} setLayout={setLayout} onPreset={onPreset} onReset={onReset} layouts={{ active: workspace.saved.find(v => v.id === workspace.activeId)?.name ?? null, dirty: !!workspace.activeId && isDirty(workspace), count: workspace.saved.length, open: layoutsOpen, onToggle: () => setLayoutsOpen(v => !v), checkpoint }} />}
           <Suspense fallback={<p className="caption view-loading" role="status">Loading…</p>}>
           {route.view === 'review' && <Review route={route} go={go} />}
@@ -289,6 +295,7 @@ function Shell() {
         </main>
       </div>
     </div>
+    </VisitProvider>
   );
 }
 

@@ -1,3 +1,4 @@
+import { Save } from './Visit';
 // "My dashboard": the person's own 12-column canvas of tracker tiles (PROD-1).
 // Edit layout switches to the arrange view: the same grid scaled back to about
 // half size, each tile a live miniature, so the whole dashboard fits on screen
@@ -377,6 +378,7 @@ function Canvas({ route, go, layout, setLayout, onPreset, onReset, layouts }: Pr
                 <article key={t.id} data-tile={t.id} className="tile" style={{ gridColumn: `span ${t.w}`, gridRow: `span ${t.h}` }} aria-labelledby={titleId}>
                   <header className="tile-head">
                     <h2 id={titleId} className="tile-title">{spec.title}</h2>
+                    <Save compact tile={t.id}/>
                     <button type="button" className="text-btn detail-btn" aria-label={`Open ${spec.title} details`} onClick={(e) => expandFrom(e.currentTarget.closest('article'), `article[data-tile="${t.id}"]`, () => go({ tile: t.id }))}>
                       Details <IChevron />
                     </button>

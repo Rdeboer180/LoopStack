@@ -1,0 +1,150 @@
+.visit-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: var(--ink-900);
+  cursor: pointer;
+}
+.visit-save.compact {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  color: var(--accent-info-ink);
+  border-radius: var(--radius-pill);
+  padding: 0 6px;
+}
+.visit-save:hover {
+  background: var(--accent-info-soft);
+}
+.tile-head {
+  container-type: inline-size;
+}
+@container (max-width:390px) {
+  .visit-save.compact span {
+    display: none;
+  }
+}
+.visit-dialog {
+  width: min(1180px, 96vw);
+  max-width: 96vw;
+  max-height: 94vh;
+  margin: auto;
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  padding: 24px;
+  color: var(--ink-900);
+  overflow: auto;
+}
+.visit-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink-900) 38%, transparent);
+}
+.visit-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(310px, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 16px;
+}
+.visit-cols > * {
+  min-width: 0;
+  padding: 24px;
+}
+.visit-cols aside {
+  border-top: 4px solid var(--brand-primary);
+  position: sticky;
+  top: 0;
+}
+.visit-dialog textarea,
+.visit-dialog select,
+.demo-source input {
+  background: var(--surface-1);
+  color: var(--ink-900);
+  font: inherit;
+  border: 1px solid var(--ink-300);
+  padding: 12px;
+  border-radius: 12px;
+}
+.visit-dialog textarea,
+.demo-source input {
+  width: 100%;
+  display: block;
+  margin-top: 8px;
+  resize: vertical;
+}
+.visit-dialog input[type='checkbox'],
+.tour-modal input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--mark-gradient-end);
+}
+.visit-private {
+  background: var(--surface-1);
+  padding: 16px;
+  border-radius: 12px;
+}
+.visit-finding,
+.visit-list {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.visit-list {
+  border: 0;
+  margin: 0 0 22px;
+  padding: 0;
+}
+.visit-chart {
+  margin: 0;
+  max-width: 100%;
+}
+.visit-chart svg {
+  display: block;
+  width: 100%;
+  max-height: 275px;
+}
+.visit-chart text {
+  fill: var(--ink-700);
+  font-size: 13px;
+}
+.visit-warning {
+  position: fixed;
+  bottom: 12px;
+  left: 16px;
+  z-index: 10;
+}
+@media (max-width: 1000px) {
+  .visit-dialog .visit-cols {
+    grid-template-columns: 1fr;
+  }
+  .visit-cols aside {
+    position: static;
+  }
+}
+@media print {
+  .visit-finding {
+    break-inside: avoid;
+  }
+  .visit-chart {
+    max-width: 540px;
+  }
+}
+
+.visit-glance {
+  position: relative;
+}
+.visit-glance .gl-head {
+  padding-right: 105px;
+  min-height: 44px;
+}
+.visit-glance-save {
+  position: absolute;
+  right: 24px;
+  top: 20px;
+  z-index: 1;
+}
+.daily-table .visit-save.compact span {
+  display: none;
+}
+
+.visit-original {margin-bottom: 16px;}
